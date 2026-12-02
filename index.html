@@ -3,14 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f3e6cf">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="تولیدی جعفری">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Elina and Iliya - حسابداری</title>
 <style>
 *{box-sizing:border-box}
@@ -314,6 +306,20 @@ body{background:#f8eee7;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
 #printArea .ledger-print th,#printArea .ledger-print td{font-size:inherit!important;padding:3px 2px!important;white-space:normal!important;overflow-wrap:break-word;word-break:normal;line-height:1.5;vertical-align:middle;text-align:center}
 #printArea .ledger-print tr{break-inside:avoid;page-break-inside:avoid}
 #printArea .ledger-print thead{display:table-header-group}
+
+/* ===== v8 ===== */
+.mem-box{margin:8px 0;border:1px dashed #d9b77e;border-radius:10px;background:#fffaf0;padding:4px 10px}
+.mem-box summary{cursor:pointer;font-size:12px;color:#805d3c;font-weight:bold;padding:4px 0}
+.mem-chips{max-height:120px;overflow:auto;padding:4px 0}
+.coll-host{max-height:340px;overflow:auto}
+.coll-host.coll-short{max-height:none}
+.coll-host table{overflow:visible}
+.coll-host:not(.coll-short) th{position:sticky;top:0;z-index:2}
+.coll-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#805d3c;margin:2px 0 4px}
+.coll-scroll{overflow:auto}
+.disc-row{margin:6px 0}
+.net-line{margin:4px 0;padding:6px 10px;background:#eaf5ea;border:1px solid #cce9d7;border-radius:8px;font-size:12px;color:#2e7d32}
+#dr-box h3{margin:14px 0 4px}
 </style>
 <script>
 function showTab(t,btn){
@@ -385,7 +391,7 @@ function rowUnZero(btn){var r=btn.parentNode;var inp=r.querySelector('.c-c');var
   <div class="dashboard-grid">
     <section class="dash-panel chart-panel"><div class="panel-title"><span>نمودار سود ماهانه</span><span class="panel-icon">▥</span></div><div id="monthlyChart" class="line-chart"></div><div class="panel-note">روند بر اساس فاکتورهای ثبت‌شده فروش و هزینه در هر ماه محاسبه می‌شود.</div></section>
     <section class="dash-panel checks-panel"><div class="panel-title"><span>هشدار چک‌ها</span><span class="panel-icon">♧</span></div><div id="checkAlerts">در حال بررسی...</div><button class="soft-action" onclick="showTab('box')">مشاهده همه چک‌ها　←</button></section>
-    <section class="dash-panel stock-panel"><div class="panel-title"><span>موجودی انبار پارچه</span><span class="panel-icon">▱</span></div><div id="dashStock"></div><button class="soft-action" onclick="showTab('stock')">مشاهده جزئیات　←</button></section>
+    <section class="dash-panel stock-panel"><div class="panel-title"><span>کمبود انبار</span><span class="panel-icon">▱</span></div><div id="dashStock"></div><button class="soft-action" onclick="showTab('stock')">مشاهده جزئیات　←</button></section>
     <section class="dash-panel invoices-panel"><div class="panel-title"><span>فاکتورهای اخیر</span><span class="panel-icon">▤</span></div><div id="dashInvoices"></div><button class="soft-action" onclick="showTab('sale')">رفتن به فاکتورها　←</button></section>
     <section class="dash-panel quick-panel"><div class="panel-title"><span>عملیات سریع</span><span class="panel-icon">✧</span></div><div class="quick-actions"><button onclick="showTab('sale')">＋<small>فاکتور جدید</small></button><button onclick="showTab('box')">↧<small>ثبت دریافت</small></button><button onclick="showTab('box')">↥<small>ثبت پرداخت</small></button><button onclick="showTab('rep')">▥<small>گزارش فروش</small></button><button onclick="showTab('rep')">▤<small>گزارش هزینه</small></button><button onclick="showTab('stock')">▱<small>افزودن موجودی</small></button></div></section>
   </div>
@@ -410,10 +416,10 @@ function rowUnZero(btn){var r=btn.parentNode;var inp=r.querySelector('.c-c');var
 نام مشتری: <input id="inv-party-sale" list="dlParties-sale"> برند: <input id="inv-brand-sale" list="dlBrands"> تاریخ: <input id="inv-date-sale" class="date-fa" placeholder="۱۴۰۵/۰۸/۱۷" oninput="dateFaInput(this)"> <button class="mini" onclick="setToday('inv-date-sale')">امروز</button>
 <div id="rows-sale"></div><button class="btn" onclick="addRow('sale','sale')">+ افزودن ردیف</button><div>جمع: <b id="tot-sale">۰</b></div><button class="btn green" onclick="submitInv('sale')">ثبت فاکتور</button></div>
 <div class="card no-print"><h3>دریافت پول</h3>
-از مشتری: <input id="pay-party-sale" list="dlParties-sale"> روش: <select id="pay-method-sale" onchange="togCheck('sale')"><option>نقد</option><option>کارت</option><option>چک</option></select><br>
+از مشتری: <input id="pay-party-sale" list="dlParties-sale"> روش: <select id="pay-method-sale" onchange="togCheck('sale')"><option>کارت</option><option>نقد</option><option>چک</option></select><br>
 مبلغ: <input id="pay-amount-sale" class="amt" placeholder="مثلا ۵۰۰٬۰۰۰" oninput="amtInput(this)" onblur="amtBlur(this)" onfocus="amtFocus(this)">
 <button class="mini" onclick="addZero('pay-amount-sale')">+۰۰۰</button><button class="mini" onclick="divZero('pay-amount-sale')">÷۰۰۰</button>
-<div><button class="mini" onclick="setExact('pay-amount-sale',100000)">۱۰۰ هزار</button><button class="mini" onclick="setExact('pay-amount-sale',500000)">۵۰۰ هزار</button><button class="mini" onclick="setExact('pay-amount-sale',1000000)">۱ میلیون</button><button class="mini" onclick="setExact('pay-amount-sale',2000000)">۲ میلیون</button></div>
+<div><button class="mini" onclick="setExact('pay-amount-sale',5000000)">۵ میلیون</button><button class="mini" onclick="setExact('pay-amount-sale',10000000)">۱۰ میلیون</button><button class="mini" onclick="setExact('pay-amount-sale',15000000)">۱۵ میلیون</button><button class="mini" onclick="setExact('pay-amount-sale',20000000)">۲۰ میلیون</button></div>
 تاریخ: <input id="pay-date-sale" class="date-fa" placeholder="۱۴۰۵/۰۸/۱۷" oninput="dateFaInput(this)"> <button class="mini" onclick="setToday('pay-date-sale')">امروز</button>
 <span id="chk-sale" style="display:none"><br>شماره چک: <input id="pay-checkNo-sale" list="dlFreeChecks"> سررسید: <input id="pay-due-sale" class="date-fa" oninput="dateFaInput(this)"> از کی: <input id="pay-cfrom-sale" list="dlParties-sale"> به کی: <input id="pay-cto-sale" list="dlParties-sale"></span><br>
 <button class="btn green" onclick="submitPay('sale')">ثبت دریافت</button></div>
@@ -426,12 +432,12 @@ function rowUnZero(btn){var r=btn.parentNode;var inp=r.querySelector('.c-c');var
 <div class="card" id="top-fabric" style="background:#fff8f0;border:2px solid #c9a24d"></div>
 <div class="card no-print"><h3>فاکتور خرید</h3>
 نام: <input id="inv-party-fabric" list="dlParties-fabric"> <input type="hidden" id="inv-brand-fabric" value=""> تاریخ: <input id="inv-date-fabric" class="date-fa" oninput="dateFaInput(this)"> <button class="mini" onclick="setToday('inv-date-fabric')">امروز</button>
-<div id="rows-fabric"></div><button class="btn" onclick="addRow('fabric','goods')">+ افزودن ردیف</button><div>جمع: <b id="tot-fabric">۰</b></div><button class="btn green" onclick="submitInv('fabric')">ثبت</button></div>
+<div id="rows-fabric"></div><button class="btn" onclick="addRow('fabric','goods')">+ افزودن ردیف</button><div>جمع: <b id="tot-fabric">۰</b></div><div class="no-print disc-row"><div>تخفیف (تومان): <input id="inv-disc-fabric" class="amt" inputmode="numeric" placeholder="۰" oninput="amtInput(this)" onblur="amtBlur(this)" onfocus="amtFocus(this)"> <small>از جمع ردیف‌ها کسر می‌شود.</small></div><div class="net-line" style="display:none">مبلغ نهایی: <b id="net-fabric"></b></div></div><button class="btn green" onclick="submitInv('fabric')">ثبت</button></div>
 <div class="card no-print"><h3>پرداخت</h3>
-به: <input id="pay-party-fabric" list="dlParties-fabric" oninput="syncCto('fabric')"> روش: <select id="pay-method-fabric" onchange="togCheck('fabric');fillCheckInfo('fabric')"><option>نقد</option><option>کارت</option><option>چک</option></select><br>
+به: <input id="pay-party-fabric" list="dlParties-fabric" oninput="syncCto('fabric')"> روش: <select id="pay-method-fabric" onchange="togCheck('fabric');fillCheckInfo('fabric')"><option>کارت</option><option>نقد</option><option>چک</option></select><br>
 مبلغ: <input id="pay-amount-fabric" class="amt" oninput="amtInput(this)" onblur="amtBlur(this)" onfocus="amtFocus(this)">
 <button class="mini" onclick="addZero('pay-amount-fabric')">+۰۰۰</button><button class="mini" onclick="divZero('pay-amount-fabric')">÷۰۰۰</button>
-<div><button class="mini" onclick="setExact('pay-amount-fabric',500000)">۵۰۰ هزار</button><button class="mini" onclick="setExact('pay-amount-fabric',1000000)">۱ میلیون</button><button class="mini" onclick="setExact('pay-amount-fabric',5000000)">۵ میلیون</button></div>
+<div><button class="mini" onclick="setExact('pay-amount-fabric',5000000)">۵ میلیون</button><button class="mini" onclick="setExact('pay-amount-fabric',10000000)">۱۰ میلیون</button><button class="mini" onclick="setExact('pay-amount-fabric',15000000)">۱۵ میلیون</button></div>
 تاریخ: <input id="pay-date-fabric" class="date-fa" oninput="dateFaInput(this)"> <button class="mini" onclick="setToday('pay-date-fabric')">امروز</button>
 <span id="chk-fabric" style="display:none"><br>شماره چک: <input id="pay-checkNo-fabric" list="dlFreeChecks" oninput="fillCheckInfo('fabric')"> سررسید: <input id="pay-due-fabric" class="date-fa" oninput="dateFaInput(this)"> ازکی: <input id="pay-cfrom-fabric"> به‌کی: <input id="pay-cto-fabric" list="dlParties-fabric"></span>
 <div id="freeHtml-fabric"></div><button class="btn green" onclick="submitPay('fabric')">ثبت پرداخت</button></div>
@@ -444,12 +450,12 @@ function rowUnZero(btn){var r=btn.parentNode;var inp=r.querySelector('.c-c');var
 <div class="card" id="top-acc" style="background:#fff8f0;border:2px solid #c9a24d"></div>
 <div class="card no-print"><h3>فاکتور</h3>
 نام: <input id="inv-party-acc" list="dlParties-acc"> <input type="hidden" id="inv-brand-acc" value=""> تاریخ: <input id="inv-date-acc" class="date-fa" oninput="dateFaInput(this)"> <button class="mini" onclick="setToday('inv-date-acc')">امروز</button>
-<div id="rows-acc"></div><button class="btn" onclick="addRow('acc','goods')">+ افزودن ردیف</button><div>جمع: <b id="tot-acc">۰</b></div><button class="btn green" onclick="submitInv('acc')">ثبت</button></div>
+<div id="rows-acc"></div><button class="btn" onclick="addRow('acc','goods')">+ افزودن ردیف</button><div>جمع: <b id="tot-acc">۰</b></div><div class="no-print disc-row"><div>تخفیف (تومان): <input id="inv-disc-acc" class="amt" inputmode="numeric" placeholder="۰" oninput="amtInput(this)" onblur="amtBlur(this)" onfocus="amtFocus(this)"> <small>از جمع ردیف‌ها کسر می‌شود.</small></div><div class="net-line" style="display:none">مبلغ نهایی: <b id="net-acc"></b></div></div><button class="btn green" onclick="submitInv('acc')">ثبت</button></div>
 <div class="card no-print"><h3>پرداخت</h3>
-به: <input id="pay-party-acc" list="dlParties-acc" oninput="syncCto('acc')"> روش: <select id="pay-method-acc" onchange="togCheck('acc')"><option>نقد</option><option>کارت</option><option>چک</option></select><br>
+به: <input id="pay-party-acc" list="dlParties-acc" oninput="syncCto('acc')"> روش: <select id="pay-method-acc" onchange="togCheck('acc')"><option>کارت</option><option>نقد</option><option>چک</option></select><br>
 مبلغ: <input id="pay-amount-acc" class="amt" oninput="amtInput(this)" onblur="amtBlur(this)" onfocus="amtFocus(this)">
 <button class="mini" onclick="addZero('pay-amount-acc')">+۰۰۰</button><button class="mini" onclick="divZero('pay-amount-acc')">÷۰۰۰</button>
-<div><button class="mini" onclick="setExact('pay-amount-acc',100000)">۱۰۰ هزار</button><button class="mini" onclick="setExact('pay-amount-acc',500000)">۵۰۰ هزار</button><button class="mini" onclick="setExact('pay-amount-acc',1000000)">۱ میلیون</button></div>
+<div><button class="mini" onclick="setExact('pay-amount-acc',5000000)">۵ میلیون</button><button class="mini" onclick="setExact('pay-amount-acc',10000000)">۱۰ میلیون</button><button class="mini" onclick="setExact('pay-amount-acc',15000000)">۱۵ میلیون</button></div>
 تاریخ: <input id="pay-date-acc" class="date-fa" oninput="dateFaInput(this)"> <button class="mini" onclick="setToday('pay-date-acc')">امروز</button>
 <span id="chk-acc" style="display:none"><br>شماره چک: <input id="pay-checkNo-acc" list="dlFreeChecks" oninput="fillCheckInfo('acc')"> سررسید: <input id="pay-due-acc" class="date-fa" oninput="dateFaInput(this)"> ازکی: <input id="pay-cfrom-acc"> به‌کی: <input id="pay-cto-acc" list="dlParties-acc"></span>
 <div id="freeHtml-acc"></div><button class="btn green" onclick="submitPay('acc')">ثبت</button></div>
@@ -462,12 +468,12 @@ function rowUnZero(btn){var r=btn.parentNode;var inp=r.querySelector('.c-c');var
 <div class="card" id="top-sew" style="background:#fff8f0;border:2px solid #c9a24d"></div>
 <div class="card no-print"><h3>فاکتور دوخت</h3>
 نام خیاط: <input id="inv-party-sew" list="dlParties-sew"> <input type="hidden" id="inv-brand-sew" value=""> تاریخ: <input id="inv-date-sew" class="date-fa" oninput="dateFaInput(this)"> <button class="mini" onclick="setToday('inv-date-sew')">امروز</button>
-<div id="rows-sew"></div><button class="btn" onclick="addRow('sew','sew')">+ افزودن ردیف</button><div>جمع: <b id="tot-sew">۰</b></div><div id="modelChips2"></div><button class="btn green" onclick="submitInv('sew')">ثبت</button></div>
+<div id="rows-sew"></div><button class="btn" onclick="addRow('sew','sew')">+ افزودن ردیف</button><div>جمع: <b id="tot-sew">۰</b></div><div class="no-print disc-row"><div>تخفیف (تومان): <input id="inv-disc-sew" class="amt" inputmode="numeric" placeholder="۰" oninput="amtInput(this)" onblur="amtBlur(this)" onfocus="amtFocus(this)"> <small>از جمع ردیف‌ها کسر می‌شود.</small></div><div>پاداش (تومان): <input id="inv-bonus-sew" class="amt" inputmode="numeric" placeholder="۰" oninput="amtInput(this)" onblur="amtBlur(this)" onfocus="amtFocus(this)"> <small>به جمع ردیف‌ها اضافه می‌شود.</small></div><div class="net-line" style="display:none">مبلغ نهایی: <b id="net-sew"></b></div></div><details class="mem-box no-print"><summary>حافظه کارها — برای دیدن و انتخاب سریع بزنید</summary><div id="modelChips2" class="mem-chips"></div></details><button class="btn green" onclick="submitInv('sew')">ثبت</button></div>
 <div class="card no-print"><h3>پرداخت به خیاط</h3>
-به: <input id="pay-party-sew" list="dlParties-sew" oninput="syncCto('sew')"> روش: <select id="pay-method-sew" onchange="togCheck('sew')"><option>نقد</option><option>کارت</option><option>چک</option></select><br>
+به: <input id="pay-party-sew" list="dlParties-sew" oninput="syncCto('sew')"> روش: <select id="pay-method-sew" onchange="togCheck('sew')"><option>کارت</option><option>نقد</option><option>چک</option></select><br>
 مبلغ: <input id="pay-amount-sew" class="amt" oninput="amtInput(this)" onblur="amtBlur(this)" onfocus="amtFocus(this)">
 <button class="mini" onclick="addZero('pay-amount-sew')">+۰۰۰</button><button class="mini" onclick="divZero('pay-amount-sew')">÷۰۰۰</button>
-<div><button class="mini" onclick="setExact('pay-amount-sew',200000)">۲۰۰ هزار</button><button class="mini" onclick="setExact('pay-amount-sew',500000)">۵۰۰ هزار</button><button class="mini" onclick="setExact('pay-amount-sew',1000000)">۱ میلیون</button></div>
+<div><button class="mini" onclick="setExact('pay-amount-sew',1000000)">۱ میلیون</button><button class="mini" onclick="setExact('pay-amount-sew',2000000)">۲ میلیون</button><button class="mini" onclick="setExact('pay-amount-sew',3000000)">۳ میلیون</button><button class="mini" onclick="setExact('pay-amount-sew',4000000)">۴ میلیون</button><button class="mini" onclick="setExact('pay-amount-sew',5000000)">۵ میلیون</button></div>
 تاریخ: <input id="pay-date-sew" class="date-fa" oninput="dateFaInput(this)"> <button class="mini" onclick="setToday('pay-date-sew')">امروز</button>
 <span id="chk-sew" style="display:none"><br>شماره چک: <input id="pay-checkNo-sew" list="dlFreeChecks" oninput="fillCheckInfo('sew')"> سررسید: <input id="pay-due-sew" class="date-fa" oninput="dateFaInput(this)"> ازکی: <input id="pay-cfrom-sew"> به‌کی: <input id="pay-cto-sew" list="dlParties-sew"></span>
 <div id="freeHtml-sew"></div><button class="btn green" onclick="submitPay('sew')">ثبت</button></div>
@@ -505,7 +511,7 @@ function rowUnZero(btn){var r=btn.parentNode;var inp=r.querySelector('.c-c');var
 <div class="upg-row"><input id="ex-date" placeholder="تاریخ" oninput="dateFaInput(this)" size="10"><select id="ex-cat"><option>اجاره</option><option>برق/آب/گاز</option><option>حقوق و دستمزد</option><option>حمل‌ونقل</option><option>تعمیر و ابزار</option><option>تبلیغات</option><option>سایر</option></select><input id="ex-amt" placeholder="مبلغ (تومان)" inputmode="decimal"><input id="ex-note" placeholder="توضیح"><button class="upg-btn" onclick="upgAddExp()">ثبت هزینه</button><button class="upg-btn sec" onclick="document.getElementById('ex-date').value=todayS()">امروز</button></div>
 <div id="exSummary"></div><div id="exList"></div></div></div>
 <div id="tab-contacts" class="tab upg-tab"><h2>مخاطبین، مانده‌ها و سن بدهی</h2>
-<div class="new-panel"><div class="hint">شماره تلفن هر طرف حساب را ثبت کنید؛ برای مشتریان بدهکار پیام یادآوری واتساپ/پیامک بفرستید. سن بدهی با روش «اول وارد، اول پرداخت» حساب می‌شود.</div>
+<div class="new-panel"><div class="hint">مانده هر طرف حساب را ببینید. سن بدهی با روش «اول وارد، اول پرداخت» حساب می‌شود.</div>
 <input class="upg-search" id="ct-q" placeholder="جستجوی نام..." oninput="upgRenderContacts()"><div id="ctBox"></div></div></div>
 <div id="tab-projects" class="tab">
 <h2>محاسبه قیمت تمام‌شده و سود هر کار</h2>
@@ -513,7 +519,7 @@ function rowUnZero(btn){var r=btn.parentNode;var inp=r.querySelector('.c-c');var
 <div class="new-panel">
   <h3>ثبت یا ویرایش سفارش</h3>
   <div class="r-row"><input id="prName" placeholder="نام کار / مدل (مثلاً مانتو)"/><input id="prCustomer" placeholder="نام مشتری (اختیاری)"/><input id="prDate" placeholder="تاریخ (مثلاً ۱۴۰۵/۰۸/۱۹)" oninput="dateFaInput(this)"/><button class="mini" onclick="setToday('prDate')">امروز</button></div>
-  <div class="r-row"><input id="prQty" type="number" min="0" step="0.01" placeholder="تعداد سفارش" oninput="calcProjectPreview()"/><input id="prProfitPercent" type="number" min="0" step="0.1" placeholder="درصد سود دلخواه (مثلاً ۳۰)" oninput="calcProjectPreview()"/><input id="prPrice" type="number" min="0" placeholder="قیمت فروش هر عدد (تومان)" oninput="calcProjectPreview()"/></div><div class="hint">با وارد کردن درصد سود، قیمت فروش هر عدد به‌صورت خودکار بر اساس قیمت تمام‌شده محاسبه می‌شود. می‌توانی قیمت فروش را هم دستی تغییر بدهی.</div>
+  <div class="r-row"><input id="prQty" type="number" min="0" step="0.01" placeholder="تعداد سفارش" oninput="calcProjectPreview()"/><input id="prProfitPercent" type="number" step="0.1" placeholder="درصد سود دلخواه (مثلاً ۳۰)" oninput="window.__prLast='percent';calcProjectPreview()"/><input id="prPrice" type="number" min="0" placeholder="قیمت فروش دلخواه هر عدد (تومان)" oninput="window.__prLast='price';calcProjectPreview()"/></div><div class="hint">هر کدام را بنویسی، دیگری خودکار حساب می‌شود: با نوشتن درصد سود، قیمت فروش از روی قیمت تمام‌شده محاسبه می‌شود؛ با نوشتن قیمت فروش دلخواه، درصد سود خودکار محاسبه و نشان داده می‌شود.</div>
   <h3>پارچه‌ها</h3>
   <div class="hint">برای هر نوع پارچه یک ردیف جدا اضافه کن؛ مثلاً پارچه لی، چرم، کرپ و ...</div>
   <div id="prFabricsList"></div>
@@ -538,7 +544,12 @@ function rowUnZero(btn){var r=btn.parentNode;var inp=r.querySelector('.c-c');var
 </div>
 <div id="tab-stock" class="tab"><h2>انبار پارچه و موجودی</h2><div class="new-panel"><h3>ثبت یا اصلاح موجودی</h3><input id="stockName" placeholder="نام پارچه / کد"/><input id="stockUnit" placeholder="واحد (متر، طاقه...)" value="متر" style="width:110px"/><input id="stockQty" type="number" step="0.01" placeholder="موجودی فعلی" style="width:125px"/><input id="stockMin" type="number" step="0.01" placeholder="حد هشدار" style="width:125px"/><input id="stockCost" type="number" placeholder="قیمت واحد (تومان)" style="width:155px"/><button class="btn" onclick="saveStock()">ذخیره موجودی</button><div class="hint">موجودی این بخش مستقل از فاکتورهای خرید است؛ خریدهای قبلی خودکار به موجودی اضافه نمی‌شوند. مقدار را هنگام ورود یا مصرف پارچه به‌روزرسانی کن.</div></div><div class="new-panel"><div id="stockSummary" class="kpi-row"></div><div id="stockTable" style="overflow:auto"></div></div></div>
 <div id="tab-rep" class="tab">
-<h2>گزارش بازه‌ای - با فی - مرتب قدیم به جدید</h2>
+<h2>گزارش روزانه - بررسی ثبت‌های یک روز</h2>
+<div class="card" id="dailyCard">
+<div class="no-print">تاریخ: <input id="dr-date" class="date-fa" placeholder="۱۴۰۵/۰۸/۱۷" oninput="dateFaInput(this);showDaily()"> <button class="mini" onclick="setDaily(todayEn())">امروز</button> <button class="mini" onclick="shiftDaily(-1)">◂ روز قبل</button> <button class="mini" onclick="shiftDaily(1)">روز بعد ▸</button> <button class="btn pink" onclick="printDaily()">چاپ گزارش روز</button>
+<div class="hint">همه فاکتورها، دریافت‌ها، پرداخت‌ها، کارهای ثبت‌شده، هزینه‌ها و برگشتی‌های همان روز یک‌جا نمایش داده می‌شود تا درستی ثبت‌ها را بررسی کنی. با دکمه «ویرایش» هر مورد را می‌توانی اصلاح کنی.</div></div>
+<div id="dr-box"></div></div>
+<h2 style="margin-top:22px">گزارش بازه‌ای - با فی - مرتب قدیم به جدید</h2>
 <div class="card no-print">نوع: <select id="repG" onchange="fillRepParties()"><option value="sale">مشتری</option><option value="fabric">پارچه‌فروش</option><option value="acc">خرج‌کار</option><option value="sew">خیاط</option></select>
 نام: <select id="repP"></select><br>
 از تاریخ: <input id="repFrom" class="date-fa" placeholder="۱۴۰۵/۰۱/۰۱" oninput="dateFaInput(this)"> <button class="mini" onclick="setToday('repFrom')">امروز</button>
@@ -642,10 +653,12 @@ function sumInv(g,party){return db.invs.filter(function(i){return i.g===g&&(!par
 function sumPay(g,party){return db.pays.filter(function(p){return p.g===g&&(!party||p.party===party)}).reduce(function(s,p){return s+p.amount},0)}
 function partiesOf(g){var s={};db.invs.forEach(function(i){if(i.g===g)s[i.party]=1});db.pays.forEach(function(p){if(p.g===g)s[p.party]=1});return Object.keys(s)}
 function descWithFee(items){return items.map(function(it){return (it.a||'')+' ×'+enToFa(it.b||'').replace(/\./g,'/')+' (فی '+fN(it.c)+')'}).join(' + ')}
+function invNote(v){var a=[];if(v&&v.discount)a.push('تخفیف '+fN(v.discount));if(v&&v.bonus)a.push('پاداش '+fN(v.bonus));return a.length?' ('+a.join('، ')+')':''}
+function invNoteHTML(v){var a=[];if(v&&v.discount)a.push('تخفیف: '+fN(v.discount));if(v&&v.bonus)a.push('پاداش: '+fN(v.bonus));return a.length?'<br><small style="color:#a14f5d">'+a.join(' | ')+'</small>':''}
 function calcTotals(){var S=sumInv('sale'),Sp=sumPay('sale');var F=sumInv('fabric'),Fp=sumPay('fabric');var A=sumInv('acc'),Ap=sumPay('acc');var W=sumInv('sew'),Wp=sumPay('sew');var C=F+A+W,Cp=Fp+Ap+Wp;return {S:S,Sp:Sp,talab:S-Sp,F:F,Fp:Fp,A:A,Ap:Ap,W:W,Wp:Wp,C:C,Cp:Cp,bedehi:C-Cp,paper:S-C,cash:Sp-Cp}}
 function sizesOf(items){var a=[];(items||[]).forEach(function(it){var z=(it&&it.size!=null?String(it.size).trim():'');if(z&&a.indexOf(z)<0)a.push(z)});return a.join('، ')}
-function personDetailHTML(g,party,from,to){var invs=sortByDate(db.invs.filter(function(i){return i.g===g&&i.party===party&&inRange(i.date,from,to)}));var pays=sortByDate(db.pays.filter(function(p){return p.g===g&&p.party===party&&inRange(p.date,from,to)}));var si=invs.reduce(function(s,i){return s+i.total},0),sp=pays.reduce(function(s,p){return s+p.amount},0);var bal=si-sp;var rangeTxt=(from||to)?' | بازه: '+(from?fD(from):'اول')+' تا '+(to?fD(to):'آخر'):'';var h='<div style="border:2px solid #c9a24d;border-radius:10px;padding:8px;background:#fff">';h+='<b>'+esc(party)+' ('+gName(g)+')</b>'+rangeTxt+' | کار: '+fN(si)+' | پرداختی: '+fN(sp)+' | <b>مانده: '+fN(bal)+'</b><br>';h+='<h3>کارها به تاریخ - با فی - قدیم به جدید</h3><table><tr><th>شماره فاکتور</th><th>تاریخ</th><th>'+(g==='sew'?'سایز':'برند')+'</th><th>مدل / کالا</th><th>تعداد</th><th>فی</th><th>جمع</th></tr>';if(!invs.length)h+='<tr><td colspan=7>کاری در این بازه ثبت نشده</td></tr>';invs.forEach(function(v){if(!v.items||!v.items.length){h+='<tr><td>'+esc(v.invoiceNo||'-')+'</td><td>'+fD(v.date)+'</td><td>'+(g==='sew'?'-':esc(v.brand||''))+'</td><td>-</td><td>-</td><td>-</td><td>'+fN(v.total)+'</td></tr>'}else{v.items.forEach(function(it,idx){var t=(it.t!=null?it.t:((it.b||0)*(it.c||0)));h+='<tr><td>'+(idx===0?esc(v.invoiceNo||'-'):'')+'</td><td>'+(idx===0?fD(v.date):'')+'</td><td>'+(g==='sew'?esc(it.size||''):(idx===0?esc(v.brand||''):''))+'</td><td>'+esc(it.a||'')+'</td><td>'+enToFa(it.b||'').replace(/\./g,'/')+'</td><td>'+fN(it.c)+'</td><td>'+fN(t)+'</td></tr>'})}});h+='</table><h3>پول / چک به تاریخ - قدیم به جدید</h3><table><tr><th>شماره</th><th>تاریخ</th><th>روش</th><th>مبلغ</th><th>چک</th><th>سررسید</th><th>ازکی به کی</th></tr>';pays.forEach(function(p){h+='<tr><td>'+esc(p.payNo||'-')+'</td><td>'+fD(p.date)+'</td><td>'+p.method+'</td><td>'+fN(p.amount)+'</td><td>'+(enToFa(p.checkNo)||'-')+'</td><td>'+(fD(p.due)||'-')+'</td><td>'+esc(p.cfrom||'')+' به '+esc(p.cto||p.party)+'</td></tr>'});if(!pays.length)h+='<tr><td colspan=7>پرداختی در این بازه ثبت نشده</td></tr>';h+='</table></div>';return {html:h,invs:invs,pays:pays,si:si,sp:sp,bal:bal}}
-function allDetailHTML(g,from,to){var invs=sortByDate(db.invs.filter(function(i){return i.g===g&&inRange(i.date,from,to)}));var pays=sortByDate(db.pays.filter(function(p){return p.g===g&&inRange(p.date,from,to)}));var si=invs.reduce(function(s,i){return s+i.total},0),sp=pays.reduce(function(s,p){return s+p.amount},0);var rangeTxt=(from||to)?'بازه: '+(from?fD(from):'اول')+' تا '+(to?fD(to):'آخر'):'همه تاریخ‌ها';var h='<div style="border:2px solid #7aa36a;border-radius:10px;padding:8px;background:#fff">';h+='<b>گزارش همه '+gName(g)+'‌ها</b> | '+rangeTxt+'<br>جمع کار: '+fN(si)+' | جمع پرداختی: '+fN(sp)+' | <b>مانده کل: '+fN(si-sp)+'</b>';h+='<h3>همه کارها - قدیم به جدید - با فی</h3><table><tr><th>تاریخ</th><th>نام</th><th>'+(g==='sew'?'سایز':'برند')+'</th><th>مدل / کالا + فی</th><th>جمع</th></tr>';if(!invs.length)h+='<tr><td colspan=5>کاری در این بازه نیست</td></tr>';invs.forEach(function(v){h+='<tr><td>'+fD(v.date)+'</td><td>'+esc(v.party)+'</td><td>'+esc(g==='sew'?sizesOf(v.items):(v.brand||''))+'</td><td>'+esc(descWithFee(v.items||[]))+'</td><td>'+fN(v.total)+'</td></tr>'});h+='</table><h3>همه پرداختی‌ها - قدیم به جدید</h3><table><tr><th>تاریخ</th><th>نام</th><th>روش</th><th>مبلغ</th><th>چک / سررسید</th></tr>';if(!pays.length)h+='<tr><td colspan=5>پرداختی در این بازه نیست</td></tr>';pays.forEach(function(p){h+='<tr><td>'+fD(p.date)+'</td><td>'+esc(p.party)+'</td><td>'+p.method+'</td><td>'+fN(p.amount)+'</td><td>'+(enToFa(p.checkNo)||'-')+' '+(fD(p.due)||'')+'</td></tr>'});h+='</table></div>';return {html:h,invs:invs,pays:pays,si:si,sp:sp,bal:si-sp}}
+function personDetailHTML(g,party,from,to){var invs=sortByDate(db.invs.filter(function(i){return i.g===g&&i.party===party&&inRange(i.date,from,to)}));var pays=sortByDate(db.pays.filter(function(p){return p.g===g&&p.party===party&&inRange(p.date,from,to)}));var si=invs.reduce(function(s,i){return s+i.total},0),sp=pays.reduce(function(s,p){return s+p.amount},0);var bal=si-sp;var rangeTxt=(from||to)?' | بازه: '+(from?fD(from):'اول')+' تا '+(to?fD(to):'آخر'):'';var h='<div style="border:2px solid #c9a24d;border-radius:10px;padding:8px;background:#fff">';h+='<b>'+esc(party)+' ('+gName(g)+')</b>'+rangeTxt+' | کار: '+fN(si)+' | پرداختی: '+fN(sp)+' | <b>مانده: '+fN(bal)+'</b><br>';h+='<h3>کارها به تاریخ - با فی - قدیم به جدید</h3><table><tr><th>شماره فاکتور</th><th>تاریخ</th><th>'+(g==='sew'?'سایز':'برند')+'</th><th>مدل / کالا</th><th>تعداد</th><th>فی</th><th>جمع</th></tr>';if(!invs.length)h+='<tr><td colspan=7>کاری در این بازه ثبت نشده</td></tr>';invs.forEach(function(v){if(!v.items||!v.items.length){h+='<tr><td>'+esc(v.invoiceNo||'-')+'</td><td>'+fD(v.date)+'</td><td>'+(g==='sew'?'-':esc(v.brand||''))+'</td><td>-</td><td>-</td><td>-</td><td>'+fN(v.total)+'</td></tr>'}else{v.items.forEach(function(it,idx){var t=(it.t!=null?it.t:((it.b||0)*(it.c||0)));h+='<tr><td>'+(idx===0?esc(v.invoiceNo||'-')+invNoteHTML(v):'')+'</td><td>'+(idx===0?fD(v.date):'')+'</td><td>'+(g==='sew'?esc(it.size||''):(idx===0?esc(v.brand||''):''))+'</td><td>'+esc(it.a||'')+'</td><td>'+enToFa(it.b||'').replace(/\./g,'/')+'</td><td>'+fN(it.c)+'</td><td>'+fN(t)+'</td></tr>'})}});h+='</table><h3>پول / چک به تاریخ - قدیم به جدید</h3><table><tr><th>شماره</th><th>تاریخ</th><th>روش</th><th>مبلغ</th><th>چک</th><th>سررسید</th><th>ازکی به کی</th></tr>';pays.forEach(function(p){h+='<tr><td>'+esc(p.payNo||'-')+'</td><td>'+fD(p.date)+'</td><td>'+p.method+'</td><td>'+fN(p.amount)+'</td><td>'+(enToFa(p.checkNo)||'-')+'</td><td>'+(fD(p.due)||'-')+'</td><td>'+esc(p.cfrom||'')+' به '+esc(p.cto||p.party)+'</td></tr>'});if(!pays.length)h+='<tr><td colspan=7>پرداختی در این بازه ثبت نشده</td></tr>';h+='</table></div>';return {html:h,invs:invs,pays:pays,si:si,sp:sp,bal:bal}}
+function allDetailHTML(g,from,to){var invs=sortByDate(db.invs.filter(function(i){return i.g===g&&inRange(i.date,from,to)}));var pays=sortByDate(db.pays.filter(function(p){return p.g===g&&inRange(p.date,from,to)}));var si=invs.reduce(function(s,i){return s+i.total},0),sp=pays.reduce(function(s,p){return s+p.amount},0);var rangeTxt=(from||to)?'بازه: '+(from?fD(from):'اول')+' تا '+(to?fD(to):'آخر'):'همه تاریخ‌ها';var h='<div style="border:2px solid #7aa36a;border-radius:10px;padding:8px;background:#fff">';h+='<b>گزارش همه '+gName(g)+'‌ها</b> | '+rangeTxt+'<br>جمع کار: '+fN(si)+' | جمع پرداختی: '+fN(sp)+' | <b>مانده کل: '+fN(si-sp)+'</b>';h+='<h3>همه کارها - قدیم به جدید - با فی</h3><table><tr><th>تاریخ</th><th>نام</th><th>'+(g==='sew'?'سایز':'برند')+'</th><th>مدل / کالا + فی</th><th>جمع</th></tr>';if(!invs.length)h+='<tr><td colspan=5>کاری در این بازه نیست</td></tr>';invs.forEach(function(v){h+='<tr><td>'+fD(v.date)+'</td><td>'+esc(v.party)+'</td><td>'+esc(g==='sew'?sizesOf(v.items):(v.brand||''))+'</td><td>'+esc(descWithFee(v.items||[]))+invNoteHTML(v)+'</td><td>'+fN(v.total)+'</td></tr>'});h+='</table><h3>همه پرداختی‌ها - قدیم به جدید</h3><table><tr><th>تاریخ</th><th>نام</th><th>روش</th><th>مبلغ</th><th>چک / سررسید</th></tr>';if(!pays.length)h+='<tr><td colspan=5>پرداختی در این بازه نیست</td></tr>';pays.forEach(function(p){h+='<tr><td>'+fD(p.date)+'</td><td>'+esc(p.party)+'</td><td>'+p.method+'</td><td>'+fN(p.amount)+'</td><td>'+(enToFa(p.checkNo)||'-')+' '+(fD(p.due)||'')+'</td></tr>'});h+='</table></div>';return {html:h,invs:invs,pays:pays,si:si,sp:sp,bal:si-sp}}
 function renderMini(g){var s=document.getElementById('mini-'+g);var v=s?s.value:'';if(!v){document.getElementById('miniBox-'+g).innerHTML='یک نفر انتخاب کنید';return}document.getElementById('miniBox-'+g).innerHTML=personDetailHTML(g,v).html}
 function fillSpendList(){var gEl=document.getElementById('sp_g');if(!gEl)return;var g=gEl.value;var ps=partiesOf(g);var dl=document.getElementById('dlSpendParties');var cur=document.getElementById('sp_to')?document.getElementById('sp_to').value:'';if(dl)dl.innerHTML=ps.map(function(p){return '<option value="'+esc(p)+'">'}).join('');if(cur)document.getElementById('sp_to').value=cur}
 function askSpend(){var no=faToEn(document.getElementById('sp_no').value.trim());var to=document.getElementById('sp_to').value.trim();var g=document.getElementById('sp_g').value;if(!no||!to){alert('شماره چک و به کی را از لیست انتخاب کنید');return}var f=db.checks.find(function(c){return c.no===no&&c.status==='نزد ما'});if(!f){alert('این چک نزد ما نیست');return}f.status='خرج شد';f.to=to;f.spentToG=g;f.spentToName=to;db.pays.push({id:uid(),g:g,party:to,method:'چک',amount:f.amount,date:todayEn(),checkNo:no,due:f.due||'',cfrom:f.from||'',cto:to,checkId:f.id});save();renderAll();var bal=sumInv(g,to)-sumPay(g,to);document.getElementById('sp_balance').innerHTML='چک '+enToFa(no)+' به '+esc(to)+' خرج شد. مانده جدید: <b>'+fN(bal)+'</b>';document.getElementById('sp_no').value='';document.getElementById('sp_to').value=''}
@@ -729,7 +742,7 @@ function exportRepExcel(){var g=document.getElementById('repG').value;var p=docu
 function exportCSV(){var sep=';';var s='﻿نوع'+sep+'بخش'+sep+'طرف حساب'+sep+'تاریخ'+sep+'شرح'+sep+'تعداد'+sep+'فی'+sep+'جمع'+sep+'روش'+sep+'شماره چک\n';sortByDate(db.invs).forEach(function(v){(v.items||[]).forEach(function(it){var t=(it.t!=null?it.t:((it.b||0)*(it.c||0)));s+=csvCell('فاکتور')+sep+csvCell(gFa(v.g))+sep+csvCell(v.party)+sep+csvCell(v.date)+sep+csvCell(it.a||'')+sep+csvCell(it.b||'')+sep+csvCell(it.c||'')+sep+csvCell(t)+sep+sep+'\n'})});sortByDate(db.pays).forEach(function(p){s+=csvCell('پرداخت')+sep+csvCell(gFa(p.g))+sep+csvCell(p.party)+sep+csvCell(p.date)+sep+sep+sep+csvCell(p.amount)+sep+csvCell(p.amount)+sep+csvCell(p.method)+sep+csvCell(p.checkNo||'')+'\n'});var b=new Blob([s],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='elina-iliya-'+todayEn().replace(/\//g,'-')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
 function exportExcel(){var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Elina-Iliya</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>';h+='<table border="1"><tr><th>نوع</th><th>بخش</th><th>طرف حساب</th><th>برند</th><th>تاریخ</th><th>شرح / مدل / کالا</th><th>تعداد</th><th>فی</th><th>جمع</th><th>روش</th><th>شماره چک</th></tr>';sortByDate(db.invs).forEach(function(v){(v.items||[]).forEach(function(it){var t=(it.t!=null?it.t:((it.b||0)*(it.c||0)));h+='<tr><td>فاکتور</td><td>'+gFa(v.g)+'</td><td>'+esc(v.party)+'</td><td>'+esc(v.brand||'')+'</td><td style="mso-number-format:\\@">'+v.date+'</td><td>'+esc(it.a||'')+'</td><td>'+(it.b||'')+'</td><td>'+(it.c||'')+'</td><td>'+t+'</td><td></td><td></td></tr>'})});sortByDate(db.pays).forEach(function(p){h+='<tr><td>پرداخت</td><td>'+gFa(p.g)+'</td><td>'+esc(p.party)+'</td><td></td><td style="mso-number-format:\\@">'+p.date+'</td><td></td><td></td><td></td><td>'+p.amount+'</td><td>'+p.method+'</td><td style="mso-number-format:\\@">'+esc(p.checkNo||'')+'</td></tr>'});var tt=calcTotals();h+='<tr><td colspan=8>فروش کل</td><td>'+tt.S+'</td><td></td><td></td></tr>';h+='<tr><td colspan=8>هزینه کل (پارچه+خرج‌کار+خیاط)</td><td>'+tt.C+'</td><td></td><td></td></tr>';h+='<tr><td colspan=8>سود روی کاغذ</td><td>'+tt.paper+'</td><td></td><td></td></tr>';h+='</table></body></html>';exportHtmlTableAsXlsx(h,'elina-iliya-'+todayEn().replace(/\//g,'-')+'.xlsx','Elina-Iliya');}
 function clearAll(){if(!confirm('همه پاک شود؟'))return;localStorage.removeItem(DBKEY);db={invs:[],pays:[],checks:[],brands:['Elina-دخترانه','Iliya-پسرانه','Elina & Iliya'],models:[]};save();renderAll()}
-function renderAll(){try{calcAll();document.getElementById('dlBrands').innerHTML=db.brands.map(function(b){return '<option value="'+esc(b)+'">'}).join('');var kalaSet={};db.models.forEach(function(m){if(m)kalaSet[m]=1});db.invs.forEach(function(iv){(iv.items||[]).forEach(function(it){if(it.a)kalaSet[it.a]=1})});var allKala=Object.keys(kalaSet);document.getElementById('dlModels').innerHTML=allKala.map(function(b){return '<option value="'+esc(b)+'">'}).join('');document.getElementById('dlFreeChecks').innerHTML=freeChecks().map(function(c){return '<option value="'+enToFa(c.no)+'">'}).join('');document.getElementById('brandChips').innerHTML=db.brands.map(function(b){return '<span class="chip">'+esc(b)+' <b data-v="'+esc(b)+'" onclick="delBrand(this.getAttribute(\'data-v\'))" style="color:red">×</b></span>'}).join('')||'برندی نیست';document.getElementById('modelChips').innerHTML=db.models.map(function(b){return '<span class="chip">'+esc(b)+' <b data-v="'+esc(b)+'" onclick="delModel(this.getAttribute(\'data-v\'))" style="color:red">×</b></span>'}).join('')||'مدلی نیست';document.getElementById('modelChips2').innerHTML=db.models.map(function(b){return '<span class="chip">'+esc(b)+'</span>'}).join('');
+function renderAll(){try{calcAll();document.getElementById('dlBrands').innerHTML=db.brands.map(function(b){return '<option value="'+esc(b)+'">'}).join('');var kalaSet={};db.models.forEach(function(m){if(m)kalaSet[m]=1});db.invs.forEach(function(iv){(iv.items||[]).forEach(function(it){if(it.a)kalaSet[it.a]=1})});var allKala=Object.keys(kalaSet);document.getElementById('dlModels').innerHTML=allKala.map(function(b){return '<option value="'+esc(b)+'">'}).join('');document.getElementById('dlFreeChecks').innerHTML=freeChecks().map(function(c){return '<option value="'+enToFa(c.no)+'">'}).join('');document.getElementById('brandChips').innerHTML=db.brands.map(function(b){return '<span class="chip">'+esc(b)+' <b data-v="'+esc(b)+'" onclick="delBrand(this.getAttribute(\'data-v\'))" style="color:red">×</b></span>'}).join('')||'برندی نیست';document.getElementById('modelChips').innerHTML=db.models.map(function(b){return '<span class="chip">'+esc(b)+' <b data-v="'+esc(b)+'" onclick="delModel(this.getAttribute(\'data-v\'))" style="color:red">×</b></span>'}).join('')||'مدلی نیست';document.getElementById('modelChips2').innerHTML=db.models.map(function(b){return '<span class="chip" data-v="'+esc(b)+'" onclick="pickModel(this)">'+esc(b)+'</span>'}).join('')||'<span style="color:#999;font-size:12px">هنوز مدلی ثبت نشده</span>';
 var T=calcTotals();
 var dashH='<div class="metric-grid atelier-metrics">'+
 '<div class="metric metric-sales"><small>فروش کل</small><strong>'+fN(T.S)+'</strong><em>تومان</em></div>'+
@@ -747,13 +760,13 @@ topBox('top-sale',T.S,T.Sp);
 var fel=document.getElementById('top-fabric');if(fel)fel.innerHTML='بدهی کل پارچه: خرید <b>'+fN(T.F)+'</b> | پرداختی <b>'+fN(T.Fp)+'</b> | مانده بدهی <b>'+fN(T.F-T.Fp)+'</b>';
 var ael=document.getElementById('top-acc');if(ael)ael.innerHTML='بدهی کل خرج‌کار: خرید <b>'+fN(T.A)+'</b> | پرداختی <b>'+fN(T.Ap)+'</b> | مانده بدهی <b>'+fN(T.A-T.Ap)+'</b>';
 var sel=document.getElementById('top-sew');if(sel)sel.innerHTML='بدهی کل خیاط: کار <b>'+fN(T.W)+'</b> | پرداختی <b>'+fN(T.Wp)+'</b> | مانده بدهی <b>'+fN(T.W-T.Wp)+'</b>';
-['sale','fabric','acc','sew'].forEach(function(g){var invs=sortByDate(db.invs.filter(function(i){return i.g===g}));var h='<table><tr><th>تاریخ</th><th>نام</th><th>'+(g==='sew'?'سایز':'برند')+'</th><th>شرح + فی</th><th>جمع</th><th class="no-print">عمل</th></tr>';invs.forEach(function(v){var d=descWithFee(v.items||[]);h+='<tr><td>'+fD(v.date)+'</td><td>'+esc(v.party)+'</td><td>'+esc(g==='sew'?sizesOf(v.items):(v.brand||''))+'</td><td>'+esc(d)+'</td><td>'+fN(v.total)+'</td><td class="no-print"><button onclick="printInv(\''+v.id+'\')">چاپ</button> <button onclick="editInv(\''+v.id+'\')">ویرایش</button> <button onclick="delInv(\''+v.id+'\')">×</button></td></tr>'});h+='</table>جمع: <b>'+fN(sumInv(g))+'</b> | پرداختی: <b>'+fN(sumPay(g))+'</b> | مانده: <b>'+fN(sumInv(g)-sumPay(g))+'</b>';document.getElementById('tbl-inv-'+g).innerHTML=h;var pays=sortByDate(db.pays.filter(function(p){return p.g===g}));var h2='<table><tr><th>تاریخ</th><th>نام</th><th>روش</th><th>مبلغ</th><th>چک</th><th>ازکی به کی</th><th class="no-print">عمل</th></tr>';pays.forEach(function(p){h2+='<tr><td>'+fD(p.date)+'</td><td>'+esc(p.party)+'</td><td>'+p.method+'</td><td>'+fN(p.amount)+'</td><td>'+(enToFa(p.checkNo)||'-')+' '+fD(p.due)+'</td><td>'+esc(p.cfrom||'')+' به '+esc(p.cto||p.party)+'</td><td class="no-print"><button onclick="editPay(\''+p.id+'\')">ویرایش</button> <button onclick="delPay(\''+p.id+'\')">×</button></td></tr>'});h2+='</table>';document.getElementById('tbl-pay-'+g).innerHTML=h2;var ps=partiesOf(g);document.getElementById('dlParties-'+g).innerHTML=ps.map(function(p){return '<option value="'+esc(p)+'">'}).join('');var ms=document.getElementById('mini-'+g);if(ms){var cur=ms.value;ms.innerHTML=ps.map(function(p){return '<option>'+esc(p)+'</option>'}).join('');if(ps.indexOf(cur)>=0)ms.value=cur}var fh=document.getElementById('freeHtml-'+g);if(fh)fh.innerHTML='چک آزاد: '+freeChecks().map(function(c){return '<span class="chip" onclick="document.getElementById(\'pay-checkNo-'+g+'\').value=\''+enToFa(c.no)+'\';fillCheckInfo(\''+g+'\')">'+enToFa(c.no)+' | '+fN(c.amount)+'</span>'}).join('');if(!document.getElementById('inv-date-'+g).value)document.getElementById('inv-date-'+g).value=todayS();if(!document.getElementById('pay-date-'+g).value)document.getElementById('pay-date-'+g).value=todayS()});document.getElementById('freeBox').innerHTML=freeChecks().map(function(c){return '<span class="chip">چک '+enToFa(c.no)+' | '+fN(c.amount)+' | سررسید '+fD(c.due)+' | از '+esc(c.from||'')+'</span>'}).join('')||'چکی نزد ما نیست';var sortedChecks=sortChecks(db.checks);var hc='<table><tr><th>شماره</th><th>مبلغ</th><th>سررسید</th><th>از کی</th><th>به کی</th><th>وضعیت</th><th class="no-print">عمل</th></tr>';sortedChecks.forEach(function(c){hc+='<tr><td>'+enToFa(c.no)+'</td><td>'+fN(c.amount)+'</td><td>'+fD(c.due)+'</td><td>'+esc(c.from||'')+'</td><td>'+esc(c.to||'')+'</td><td>'+c.status+'</td><td class="no-print"><button onclick="editCheck(\''+c.id+'\')">ویرایش</button><button onclick="setCheckStatus(\''+c.id+'\',\'وصول\')">وصول</button><button onclick="setCheckStatus(\''+c.id+'\',\'برگشت\')">برگشت</button><button onclick="setCheckStatus(\''+c.id+'\',\'نزد ما\')">نزد ما</button><button onclick="delCheck(\''+c.id+'\')">×</button></td></tr>'});hc+='</table>';document.getElementById('tbl-checks').innerHTML=hc;var cashIn=db.pays.filter(function(p){return p.method!=='چک'}).reduce(function(s,p){return s+(p.g==='sale'?p.amount:-p.amount)},0);document.getElementById('boxSum').innerHTML='نقد خالص: <b>'+fN(cashIn)+'</b> | چک نزد ما: <b>'+enToFa(freeChecks().length)+'</b> | سود نقدی: <b>'+fSigned(T.cash)+'</b> | سود روی کاغذ: <b>'+fSigned(T.paper)+'</b>';fillRepParties();fillSpendList();updateBackupInfo();renderMonthlyChart();renderCheckAlerts();renderLedger();renderStock();if(!document.getElementById('prFabricsList').children.length){addProjectMaterialRow('fabric');addProjectMaterialRow('lining');addProjectMaterialRow('trim');}renderProjects();renderDashExtras()}catch(e){console.log(e)}}
+['sale','fabric','acc','sew'].forEach(function(g){var invs=sortByDate(db.invs.filter(function(i){return i.g===g}));var h='<table><tr><th>تاریخ</th><th>نام</th><th>'+(g==='sew'?'سایز':'برند')+'</th><th>شرح + فی</th><th>جمع</th><th class="no-print">عمل</th></tr>';invs.forEach(function(v){var d=descWithFee(v.items||[]);h+='<tr><td>'+fD(v.date)+'</td><td>'+esc(v.party)+'</td><td>'+esc(g==='sew'?sizesOf(v.items):(v.brand||''))+'</td><td>'+esc(d)+'</td><td>'+fN(v.total)+invNoteHTML(v)+'</td><td class="no-print"><button onclick="printInv(\''+v.id+'\')">چاپ</button> <button onclick="editInv(\''+v.id+'\')">ویرایش</button> <button onclick="delInv(\''+v.id+'\')">×</button></td></tr>'});h+='</table>جمع: <b>'+fN(sumInv(g))+'</b> | پرداختی: <b>'+fN(sumPay(g))+'</b> | مانده: <b>'+fN(sumInv(g)-sumPay(g))+'</b>';document.getElementById('tbl-inv-'+g).innerHTML=h;var pays=sortByDate(db.pays.filter(function(p){return p.g===g}));var h2='<table><tr><th>تاریخ</th><th>نام</th><th>روش</th><th>مبلغ</th><th>چک</th><th>ازکی به کی</th><th class="no-print">عمل</th></tr>';pays.forEach(function(p){h2+='<tr><td>'+fD(p.date)+'</td><td>'+esc(p.party)+'</td><td>'+p.method+'</td><td>'+fN(p.amount)+'</td><td>'+(enToFa(p.checkNo)||'-')+' '+fD(p.due)+'</td><td>'+esc(p.cfrom||'')+' به '+esc(p.cto||p.party)+'</td><td class="no-print"><button onclick="editPay(\''+p.id+'\')">ویرایش</button> <button onclick="delPay(\''+p.id+'\')">×</button></td></tr>'});h2+='</table>';document.getElementById('tbl-pay-'+g).innerHTML=h2;var ps=partiesOf(g);document.getElementById('dlParties-'+g).innerHTML=ps.map(function(p){return '<option value="'+esc(p)+'">'}).join('');var ms=document.getElementById('mini-'+g);if(ms){var cur=ms.value;ms.innerHTML=ps.map(function(p){return '<option>'+esc(p)+'</option>'}).join('');if(ps.indexOf(cur)>=0)ms.value=cur}var fh=document.getElementById('freeHtml-'+g);if(fh)fh.innerHTML='چک آزاد: '+freeChecks().map(function(c){return '<span class="chip" onclick="document.getElementById(\'pay-checkNo-'+g+'\').value=\''+enToFa(c.no)+'\';fillCheckInfo(\''+g+'\')">'+enToFa(c.no)+' | '+fN(c.amount)+'</span>'}).join('');if(!document.getElementById('inv-date-'+g).value)document.getElementById('inv-date-'+g).value=todayS();if(!document.getElementById('pay-date-'+g).value)document.getElementById('pay-date-'+g).value=todayS()});document.getElementById('freeBox').innerHTML=freeChecks().map(function(c){return '<span class="chip">چک '+enToFa(c.no)+' | '+fN(c.amount)+' | سررسید '+fD(c.due)+' | از '+esc(c.from||'')+'</span>'}).join('')||'چکی نزد ما نیست';var sortedChecks=sortChecks(db.checks);var hc='<table><tr><th>شماره</th><th>مبلغ</th><th>سررسید</th><th>از کی</th><th>به کی</th><th>وضعیت</th><th class="no-print">عمل</th></tr>';sortedChecks.forEach(function(c){hc+='<tr><td>'+enToFa(c.no)+'</td><td>'+fN(c.amount)+'</td><td>'+fD(c.due)+'</td><td>'+esc(c.from||'')+'</td><td>'+esc(c.to||'')+'</td><td>'+c.status+'</td><td class="no-print"><button onclick="editCheck(\''+c.id+'\')">ویرایش</button><button onclick="setCheckStatus(\''+c.id+'\',\'وصول\')">وصول</button><button onclick="setCheckStatus(\''+c.id+'\',\'برگشت\')">برگشت</button><button onclick="setCheckStatus(\''+c.id+'\',\'نزد ما\')">نزد ما</button><button onclick="delCheck(\''+c.id+'\')">×</button></td></tr>'});hc+='</table>';document.getElementById('tbl-checks').innerHTML=hc;var cashIn=db.pays.filter(function(p){return p.method!=='چک'}).reduce(function(s,p){return s+(p.g==='sale'?p.amount:-p.amount)},0);document.getElementById('boxSum').innerHTML='نقد خالص: <b>'+fN(cashIn)+'</b> | چک نزد ما: <b>'+enToFa(freeChecks().length)+'</b> | سود نقدی: <b>'+fSigned(T.cash)+'</b> | سود روی کاغذ: <b>'+fSigned(T.paper)+'</b>';fillRepParties();fillSpendList();updateBackupInfo();renderMonthlyChart();renderCheckAlerts();renderLedger();renderStock();if(!document.getElementById('prFabricsList').children.length){addProjectMaterialRow('fabric');addProjectMaterialRow('lining');addProjectMaterialRow('trim');}renderProjects();renderDashExtras()}catch(e){console.log(e)}}
 
 function moneyFmt(n){return fN(Math.round(n||0))}
 function monthKey(d){var x=dateKey(d).replace(/-/g,'/').split('/');return x.length>=2?x[0]+'/'+('0'+x[1]).slice(-2):''}
 
 function renderDashExtras(){
- var stock=document.getElementById('dashStock');if(stock){var a=(db.fabricStock||[]).slice(0,4);stock.innerHTML=a.length?'<table><tr><th>نام پارچه</th><th>موجودی</th><th>ارزش</th></tr>'+a.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+enToFa(x.qty)+' '+esc(x.unit)+'</td><td>'+moneyFmt((x.qty||0)*(x.cost||0))+'</td></tr>'}).join('')+'</table>':'<div class="empty-state">هنوز موجودی پارچه ثبت نشده است.</div>'}
+ var stock=document.getElementById('dashStock');if(stock){var a=(db.fabricStock||[]).filter(function(x){return (+x.qty||0)<=(+x.min||0)}).sort(function(p,q){return ((+p.qty||0)-(+p.min||0))-((+q.qty||0)-(+q.min||0))});var shown=a.slice(0,6);stock.innerHTML=a.length?'<table><tr><th>نام</th><th>موجودی</th><th>حد هشدار</th><th>کمبود</th></tr>'+shown.map(function(x){var q=+x.qty||0,m=+x.min||0;return '<tr><td>'+esc(x.name)+'</td><td'+(q<0?' style="color:#c34f62"':'')+'>'+enToFa(String(q))+' '+esc(x.unit||'')+'</td><td>'+enToFa(String(m))+'</td><td><b style="color:#c34f62">'+enToFa(String(Math.round((m-q)*100)/100))+' '+esc(x.unit||'')+'</b></td></tr>'}).join('')+'</table>'+(a.length>shown.length?'<div class="panel-note">و '+enToFa(a.length-shown.length)+' مورد دیگر؛ در «مشاهده جزئیات» ببینید.</div>':''):'<div class="empty-state">✅ کمبودی در انبار نیست.</div>'}
  var inv=document.getElementById('dashInvoices');if(inv){var a=sortByDate(db.invs.slice()).reverse().slice(0,4);inv.innerHTML=a.length?'<table><tr><th>شماره</th><th>طرف حساب</th><th>تاریخ</th><th>مبلغ</th></tr>'+a.map(function(x){return '<tr><td>'+esc(x.invoiceNo||x.no||'—')+'</td><td>'+esc(x.party||'')+'</td><td>'+fD(x.date)+'</td><td>'+moneyFmt(x.total)+'</td></tr>'}).join('')+'</table>':'<div class="empty-state">هنوز فاکتوری ثبت نشده است.</div>'}
  var ls=document.getElementById('ledgerSummary');if(ls){var t=calcTotals();ls.innerHTML='فروش: <b>'+moneyFmt(t.S)+'</b> تومان　 |　 هزینه: <b>'+moneyFmt(t.C)+'</b> تومان　 |　 خالص: <b>'+moneyFmt(t.paper)+'</b> تومان'}
 }
@@ -865,10 +878,10 @@ var projectMaterialCounters={fabric:0,lining:0,trim:0};
 function projectNum(id){var el=document.getElementById(id);return Math.max(0,num(el?el.value:0)||0)}
 function addProjectMaterialRow(type,data){var cfg={fabric:{box:'prFabricsList',label:'نام پارچه',unit:'متر'},lining:{box:'prLiningsList',label:'نام آستر',unit:'متر'},trim:{box:'prTrimsList',label:'نام خرج‌کار',unit:'متر / عدد'},svc:{box:'prSvcsList',label:'نام خدمت',unit:'عدد'}}[type];if(!cfg)return;var id=++projectMaterialCounters[type],d=data||{},box=document.getElementById(cfg.box),row=document.createElement('div');row.className='r-row';row.dataset.materialType=type;row.innerHTML='<input class="pm-name" placeholder="'+cfg.label+' (مثلاً '+(type==='fabric'?'پارچه لی':type==='lining'?'آستر':type==='svc'?'شست':'تور')+')" value="'+esc(d.name||'')+'" oninput="calcProjectPreview()"><input class="pm-qty" type="number" min="0" step="0.01" placeholder="مقدار ('+cfg.unit+')" value="'+(d.qty||'')+'" oninput="calcProjectPreview()"><input class="pm-unit" type="number" min="0" placeholder="قیمت هر '+cfg.unit+' (تومان)" value="'+(d.unitPrice||'')+'" oninput="calcProjectPreview()"><button type="button" class="mini" onclick="this.parentNode.remove();calcProjectPreview()">حذف</button>';box.appendChild(row);calcProjectPreview()}
 function getProjectMaterials(type){var box=document.getElementById({fabric:'prFabricsList',lining:'prLiningsList',trim:'prTrimsList',svc:'prSvcsList'}[type]);if(!box)return [];return Array.from(box.querySelectorAll('[data-material-type="'+type+'"]')).map(function(r){var qty=Math.max(0,parseFloat(r.querySelector('.pm-qty').value)||0),unitPrice=Math.max(0,parseFloat(r.querySelector('.pm-unit').value)||0);return {name:r.querySelector('.pm-name').value.trim(),qty:qty,unitPrice:unitPrice,total:qty*unitPrice}})}
-function projectValues(){var qty=projectNum('prQty'),price=projectNum('prPrice'),profitPercent=projectNum('prProfitPercent'),fabrics=getProjectMaterials('fabric'),linings=getProjectMaterials('lining'),trims=getProjectMaterials('trim'),svcs=getProjectMaterials('svc'),svc=svcs.reduce(function(a,x){return a+x.total},0),fabric=fabrics.reduce(function(a,x){return a+x.total},0),lining=linings.reduce(function(a,x){return a+x.total},0),trim=trims.reduce(function(a,x){return a+x.total},0),sew=projectNum('prSew'),other=projectNum('prOther'),unitCost=fabric+lining+trim+svc+sew+other;if(document.getElementById('prProfitPercent')&&document.getElementById('prProfitPercent').value.trim()!==''){price=Math.round(unitCost*(1+profitPercent/100));document.getElementById('prPrice').value=price||''}var revenue=qty*price,cost=unitCost*qty,profit=revenue-cost;return {qty:qty,price:price,profitPercent:profitPercent,fabrics:fabrics,linings:linings,trims:trims,svcs:svcs,svc:svc,fabric:fabric,lining:lining,trim:trim,sew:sew,other:other,revenue:revenue,unitCost:unitCost,cost:cost,profit:profit,margin:revenue?profit/revenue*100:0}}
+function projectValues(){var qty=projectNum('prQty'),price=projectNum('prPrice'),profitPercent=projectNum('prProfitPercent'),fabrics=getProjectMaterials('fabric'),linings=getProjectMaterials('lining'),trims=getProjectMaterials('trim'),svcs=getProjectMaterials('svc'),svc=svcs.reduce(function(a,x){return a+x.total},0),fabric=fabrics.reduce(function(a,x){return a+x.total},0),lining=linings.reduce(function(a,x){return a+x.total},0),trim=trims.reduce(function(a,x){return a+x.total},0),sew=projectNum('prSew'),other=projectNum('prOther'),unitCost=fabric+lining+trim+svc+sew+other;var ppEl=document.getElementById('prProfitPercent'),prEl=document.getElementById('prPrice');if(ppEl&&prEl){if(window.__prLast==='price'){if(price>0&&unitCost>0){profitPercent=(price/unitCost-1)*100;ppEl.value=String(Math.round(profitPercent*10)/10)}else{ppEl.value='';profitPercent=0}}else if(ppEl.value.trim()!==''){price=Math.round(unitCost*(1+profitPercent/100));prEl.value=price||''}}var revenue=qty*price,cost=unitCost*qty,profit=revenue-cost;return {qty:qty,price:price,profitPercent:profitPercent,fabrics:fabrics,linings:linings,trims:trims,svcs:svcs,svc:svc,fabric:fabric,lining:lining,trim:trim,sew:sew,other:other,revenue:revenue,unitCost:unitCost,cost:cost,profit:profit,margin:revenue?profit/revenue*100:0}}
 function projectCostBreakdown(v){var groups=[['پارچه',v.fabrics],['آستری',v.linings],['خرج‌کار',v.trims],['خدمات',v.svcs]],h='<div class="new-panel" style="margin-top:12px"><h3>ریز هزینه‌ها برای یک عدد کالا</h3><div style="overflow:auto"><table><tr><th>نوع هزینه</th><th>نام</th><th>مقدار</th><th>قیمت واحد</th><th>جمع مبلغ</th></tr>';groups.forEach(function(g){(g[1]||[]).forEach(function(x){if(x.name||x.qty||x.unitPrice)h+='<tr><td>'+g[0]+'</td><td>'+esc(x.name||'—')+'</td><td>'+enToFa(x.qty)+'</td><td>'+moneyFmt(x.unitPrice)+'</td><td><b>'+moneyFmt(x.total)+'</b> تومان</td></tr>'})});h+='<tr><td>دوخت / خیاط</td><td>—</td><td>—</td><td>—</td><td>'+moneyFmt(v.sew)+' تومان</td></tr><tr><td>سایر هزینه‌ها</td><td>—</td><td>—</td><td>—</td><td>'+moneyFmt(v.other)+' تومان</td></tr></table></div><div class="kpi-row" style="margin-top:10px">'+[['جمع پارچه',v.fabric],['جمع آستری',v.lining],['جمع خرج‌کار',v.trim],['جمع خدمات',v.svc||0],['جمع دوخت',v.sew],['جمع سایر هزینه‌ها',v.other]].map(function(x){return '<div class="kpi"><small>'+x[0]+'</small><b>'+moneyFmt(x[1])+' تومان</b></div>'}).join('')+'</div>'+(v.qty?'<div class="hint" style="margin-top:8px">جمع کل این سفارش (× '+enToFa(String(v.qty))+' عدد)</div><div class="kpi-row">'+[['کل پارچه',v.fabric],['کل آستر',v.lining],['کل خرج‌کار',v.trim],['کل خدمات',v.svc||0],['کل دوخت',v.sew],['کل سایر هزینه‌ها',v.other]].map(function(x){return '<div class="kpi"><small>'+x[0]+'</small><b>'+moneyFmt(x[1]*v.qty)+' تومان</b></div>'}).join('')+'</div>':'')+'</div>';return h}
 function calcProjectPreview(){var v=projectValues(),items=[['قیمت تمام‌شده هر عدد',v.unitCost],['قیمت فروش هر عدد',v.price],['قیمت تمام‌شده کل سفارش',v.cost],['فروش کل سفارش',v.revenue],['سود / زیان کل',v.profit]];var el=document.getElementById('projectPreview');if(!el)return;el.innerHTML=items.map(function(x){return '<div class="kpi"><small>'+x[0]+'</small><b>'+moneyFmt(x[1])+' تومان</b></div>'}).join('')+'<div class="kpi"><small>حاشیه سود از فروش</small><b>'+enToFa(v.margin.toFixed(1))+'٪</b></div>'+projectCostBreakdown(v)}
-function resetProjectForm(){projectEditId=null;['prName','prCustomer','prDate','prQty','prProfitPercent','prPrice','prSew','prOther'].forEach(function(id){var e=document.getElementById(id);if(e)e.value=''});['prFabricsList','prLiningsList','prTrimsList','prSvcsList'].forEach(function(id){document.getElementById(id).innerHTML=''});projectMaterialCounters={fabric:0,lining:0,trim:0,svc:0};addProjectMaterialRow('fabric');addProjectMaterialRow('lining');addProjectMaterialRow('trim');addProjectMaterialRow('svc');document.getElementById('prSaveBtn').textContent='ثبت سفارش و محاسبه سود';calcProjectPreview()}
+function resetProjectForm(){projectEditId=null;window.__prLast='';['prName','prCustomer','prDate','prQty','prProfitPercent','prPrice','prSew','prOther'].forEach(function(id){var e=document.getElementById(id);if(e)e.value=''});['prFabricsList','prLiningsList','prTrimsList','prSvcsList'].forEach(function(id){document.getElementById(id).innerHTML=''});projectMaterialCounters={fabric:0,lining:0,trim:0,svc:0};addProjectMaterialRow('fabric');addProjectMaterialRow('lining');addProjectMaterialRow('trim');addProjectMaterialRow('svc');document.getElementById('prSaveBtn').textContent='ثبت سفارش و محاسبه سود';calcProjectPreview()}
 function saveProject(){var name=document.getElementById('prName').value.trim(),v=projectValues();if(!name){alert('نام کار یا مدل را وارد کن.');return}if(!v.qty||!v.price){if(!confirm('تعداد یا قیمت فروش صفر است. با همین اطلاعات ذخیره شود؟'))return}var item={id:projectEditId||uid(),name:name,customer:document.getElementById('prCustomer').value.trim(),date:document.getElementById('prDate').value.trim()||todayS(),qty:v.qty,price:v.price,profitPercent:v.profitPercent,fabric:v.fabric,lining:v.lining,trim:v.trim,fabrics:v.fabrics,linings:v.linings,trims:v.trims,svcs:v.svcs,svc:v.svc,sew:v.sew,other:v.other,revenue:v.revenue,unitCost:v.unitCost,cost:v.cost,profit:v.profit,margin:v.margin};if(!db.projects)db.projects=[];var ix=db.projects.findIndex(function(x){return x.id===item.id});if(ix>=0)db.projects[ix]=item;else db.projects.push(item);save();resetProjectForm();renderProjects();alert('اطلاعات سفارش ذخیره شد.')}
 function editProject(id){var x=(db.projects||[]).find(function(a){return a.id===id});if(!x)return;projectEditId=x.id;document.getElementById('prName').value=x.name||'';document.getElementById('prCustomer').value=x.customer||'';document.getElementById('prDate').value=x.date||'';document.getElementById('prQty').value=x.qty||'';document.getElementById('prPrice').value=x.price||'';document.getElementById('prProfitPercent').value=x.profitPercent!=null?x.profitPercent:'';document.getElementById('prSew').value=x.sew||'';document.getElementById('prOther').value=x.other||'';['prFabricsList','prLiningsList','prTrimsList','prSvcsList'].forEach(function(id){document.getElementById(id).innerHTML=''});projectMaterialCounters={fabric:0,lining:0,trim:0,svc:0};(x.svcs||[]).forEach(function(d){addProjectMaterialRow('svc',d)});(x.fabrics||((x.fabricQty||x.fabricUnit)?[{name:'پارچه اصلی',qty:x.fabricQty,unitPrice:x.fabricUnit}]:[])).forEach(function(d){addProjectMaterialRow('fabric',d)});(x.linings||((x.liningQty||x.liningUnit)?[{name:'آستر',qty:x.liningQty,unitPrice:x.liningUnit}]:[])).forEach(function(d){addProjectMaterialRow('lining',d)});(x.trims||((x.trimQty||x.trimUnit)?[{name:'خرج‌کار',qty:x.trimQty,unitPrice:x.trimUnit}]:[])).forEach(function(d){addProjectMaterialRow('trim',d)});if(!x.fabrics&&!x.linings&&!x.trims){addProjectMaterialRow('fabric');addProjectMaterialRow('lining');addProjectMaterialRow('trim')}document.getElementById('prSaveBtn').textContent='ذخیره تغییرات سفارش';calcProjectPreview();window.scrollTo({top:0,behavior:'smooth'})}
 function deleteProject(id){if(!confirm('این سفارش حذف شود؟'))return;db.projects=(db.projects||[]).filter(function(x){return x.id!==id});save();renderProjects()}
@@ -1282,10 +1295,10 @@ window.renderMonthlyChart=function(){
 function shortM(v){var a=Math.abs(v),s=v<0?'-':'';if(a>=1e6)return s+(Math.round(a/1e5)/10)+'M';if(a>=1e3)return s+Math.round(a/1e3)+'K';return s+Math.round(a)}
 
 // ---------- دفتر کل ----------
-function gname(x){return x==='sale'?'فروش':x==='fabric'?'پارچه':x==='acc'?'خرج‌کار':x==='sew'?'خیاط':x}
+function gname(x){return x==='sale'?'فروش':x==='fabric'?'پارچه':x==='acc'?'خرج‌کار':x==='sew'?'خیاط':x==='svc'?'خدمات':x}
 function buildRows(){
   var rows=[];
-  db.invs.forEach(function(v){rows.push({o:0,date:v.date,group:v.g,type:'فاکتور'+(v.invoiceNo?' '+v.invoiceNo:''),party:v.party,desc:descWithFee(v.items||[]),debit:v.g==='sale'?(+v.total||0):0,credit:v.g==='sale'?0:(+v.total||0)})});
+  db.invs.forEach(function(v){rows.push({o:0,date:v.date,group:v.g,type:'فاکتور'+(v.invoiceNo?' '+v.invoiceNo:''),party:v.party,desc:descWithFee(v.items||[])+invNote(v),debit:v.g==='sale'?(+v.total||0):0,credit:v.g==='sale'?0:(+v.total||0)})});
   (db.salesReturns||[]).forEach(function(r){var iv=db.invs.find(function(x){return x.id===r.invoiceId});if(!iv)return;rows.push({o:1,date:r.date||iv.date,group:'sale',type:'برگشت از فروش',party:iv.party,desc:r.note||'',debit:0,credit:+r.amount||0})});
   db.pays.forEach(function(p){rows.push({o:2,date:p.date,group:p.g,type:(p.g==='sale'?'دریافت':'پرداخت')+' - '+p.method,party:p.party,desc:(p.checkNo?'چک '+enToFa(p.checkNo):p.method),debit:p.g==='sale'?0:(+p.amount||0),credit:p.g==='sale'?(+p.amount||0):0})});
   rows.sort(function(a,b){var x=dateKey(a.date),y=dateKey(b.date);return x<y?-1:x>y?1:a.o-b.o});
@@ -1308,7 +1321,7 @@ window.renderLedger=function(){
   var tot='';
   if(filter==='all'&&!party){
     tot='<table><tr><th>بخش</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th></tr>';
-    ['sale','fabric','acc','sew'].forEach(function(gp){var rr=rows.filter(function(r){return r.group===gp});var dd=rr.reduce(function(a,r){return a+r.debit},0),cc=rr.reduce(function(a,r){return a+r.credit},0);tot+='<tr><td>'+gname(gp)+'</td><td>'+moneyFmt(dd)+'</td><td>'+moneyFmt(cc)+'</td><td>'+balHTML(dd-cc)+'</td></tr>'});
+    ['sale','fabric','acc','sew','svc'].forEach(function(gp){var rr=rows.filter(function(r){return r.group===gp});var dd=rr.reduce(function(a,r){return a+r.debit},0),cc=rr.reduce(function(a,r){return a+r.credit},0);tot+='<tr><td>'+gname(gp)+'</td><td>'+moneyFmt(dd)+'</td><td>'+moneyFmt(cc)+'</td><td>'+balHTML(dd-cc)+'</td></tr>'});
     tot+='</table>';
   }else{
     tot='<div class="kpi"><small>بدهکار</small><b>'+moneyFmt(d)+' تومان</b></div><div class="kpi"><small>بستانکار</small><b>'+moneyFmt(c)+' تومان</b></div>'+(filter==='pay'?'':'<div class="kpi"><small>مانده</small><b>'+balHTML(d-c)+'</b></div>');
@@ -1572,7 +1585,7 @@ var _ct=window.calcTotals;window.calcTotals=function(){var T=_ct.apply(this,argu
 // ---------- نمایش جدول‌ها ----------
 function render(){var g='svc';if(!$('tbl-inv-svc'))return;var T=calcTotals();var top=$('top-svc');if(top)top.innerHTML='بدهی کل خدمات: خرید <b>'+fN(T.V)+'</b> | پرداختی <b>'+fN(T.Vp)+'</b> | مانده بدهی <b>'+fN(T.V-T.Vp)+'</b>';
  var invs=sortByDate(db.invs.filter(function(i){return i.g===g}));var h='<table><tr><th>شماره فاکتور</th><th>تاریخ</th><th>نام</th><th>شرح + فی</th><th>جمع</th><th class="no-print">عمل</th></tr>';
- invs.forEach(function(v){h+='<tr><td>'+esc(v.invoiceNo||'')+'</td><td>'+fD(v.date)+'</td><td>'+esc(v.party)+'</td><td>'+esc(descWithFee(v.items||[]))+'</td><td>'+fN(v.total)+'</td><td class="no-print"><button onclick="printInv(\''+v.id+'\')">چاپ</button> <button onclick="editInv(\''+v.id+'\')">ویرایش</button> <button onclick="delInv(\''+v.id+'\')">×</button></td></tr>'});
+ invs.forEach(function(v){h+='<tr><td>'+esc(v.invoiceNo||'')+'</td><td>'+fD(v.date)+'</td><td>'+esc(v.party)+'</td><td>'+esc(descWithFee(v.items||[]))+'</td><td>'+fN(v.total)+invNoteHTML(v)+'</td><td class="no-print"><button onclick="printInv(\''+v.id+'\')">چاپ</button> <button onclick="editInv(\''+v.id+'\')">ویرایش</button> <button onclick="delInv(\''+v.id+'\')">×</button></td></tr>'});
  h+='</table>جمع: <b>'+fN(sumInv(g))+'</b> | پرداختی: <b>'+fN(sumPay(g))+'</b> | مانده: <b>'+fN(sumInv(g)-sumPay(g))+'</b>';$('tbl-inv-svc').innerHTML=h;
  var pays=sortByDate(db.pays.filter(function(p){return p.g===g}));var h2='<table><tr><th>شماره</th><th>تاریخ</th><th>نام</th><th>روش</th><th>مبلغ</th><th>چک</th><th>ازکی به کی</th><th class="no-print">عمل</th></tr>';
  pays.forEach(function(p){h2+='<tr><td>'+esc(p.payNo||'')+'</td><td>'+fD(p.date)+'</td><td>'+esc(p.party)+'</td><td>'+p.method+'</td><td>'+fN(p.amount)+'</td><td>'+(enToFa(p.checkNo)||'-')+' '+fD(p.due)+'</td><td>'+esc(p.cfrom||'')+' به '+esc(p.cto||p.party)+'</td><td class="no-print"><button onclick="editPay(\''+p.id+'\')">ویرایش</button> <button onclick="delPay(\''+p.id+'\')">×</button></td></tr>'});
@@ -1767,11 +1780,11 @@ function syncOne(p){var S=window.__stk&&window.__stk.S;if(!S||!p||!p.name)return
 function syncAll(){var m=projs(),n=0;Object.keys(m).forEach(function(k){if(syncOne(m[k]))n++});if(n){save();window.renderAll()}return n}
 window.costSyncAll=function(){var n=syncAll();var e=$('costSyncMsg');if(e)e.textContent=n?('مصرف '+enToFa(n)+' مدل به انبار و فاکتور فروش متصل شد.'):'مدلی با پارچه یا خرج‌کار پیدا نشد.'};
 var _sp=window.saveProject;
-if(typeof _sp==='function')window.saveProject=function(){var nm=($('prName')||{}).value||'';var manual=!String((($('prProfitPercent')||{}).value)||'').trim();var r=_sp.apply(this,arguments);try{var p=projs()[key(nm)];if(p){p.manualPrice=manual;save();dl();saleUI();if(syncOne(p)){save();window.renderAll()}}}catch(e){console.error(e)}return r};
+if(typeof _sp==='function')window.saveProject=function(){var nm=($('prName')||{}).value||'';var manual=(window.__prLast!=='percent');var r=_sp.apply(this,arguments);try{var p=projs()[key(nm)];if(p){p.manualPrice=manual;save();dl();saleUI();if(syncOne(p)){save();window.renderAll()}}}catch(e){console.error(e)}return r};
 // قیمت فروش دستی: با تایپ قیمت، درصد سود خالی می‌شود تا قیمت را بازنویسی نکند
-document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='prPrice'){var pp=$('prProfitPercent');if(pp)pp.value=''}},true);
+
 var _ep=window.editProject;var _epl=function(){try{Array.prototype.forEach.call(document.querySelectorAll('#tab-projects .pm-name'),function(n){var r=n.closest('.r-row'),s=(db.fabricStock||[]).find(function(x){return key(x.name)===key(n.value)});if(s&&r)r.dataset.sel=s.id;var lb=r&&r.querySelector('.pm-ulbl');if(s&&r&&!lb){lb=document.createElement('span');lb.className='pm-ulbl';lb.style.cssText='background:#f6ecd2;border-radius:6px;padding:2px 8px;font-size:12px;white-space:nowrap';n.parentNode.insertBefore(lb,n.nextSibling)}if(lb)lb.textContent=s?(s.unit||''):''})}catch(e){}};
-if(typeof _ep==='function')window.editProject=function(id){var r=_ep.apply(this,arguments);try{var x=(db.projects||[]).find(function(a){return a.id===id});if(x&&(x.manualPrice||!(+x.profitPercent>0))){$('prProfitPercent').value='';$('prPrice').value=x.price||'';calcProjectPreview()}_epl()}catch(e){console.error(e)}return r};
+if(typeof _ep==='function')window.editProject=function(id){var x0=(db.projects||[]).find(function(a){return a.id===id});window.__prLast=(x0&&(x0.manualPrice||!(+x0.profitPercent>0)))?'price':'percent';var r=_ep.apply(this,arguments);try{if(x0&&window.__prLast==='price'){$('prPrice').value=x0.price||'';calcProjectPreview()}_epl()}catch(e){console.error(e)}return r};
 // پیشنهاد مدل‌ها و پر شدن خودکار فی در فاکتور فروش
 function fillPrice(inp){var row=inp.closest('.r-row');if(!row||!row.parentNode||row.parentNode.id!=='rows-sale')return;var p=projs()[key(inp.value)];if(!p||!(+p.price>0))return;var c=row.querySelector('.c-c');if(c&&!String(c.value).trim()){c.value=enToFa((+p.price).toLocaleString('en-US'));if(typeof calcAll==='function')calcAll()}}
 document.addEventListener('input',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('c-a'))try{fillPrice(t)}catch(x){}},true);
@@ -1789,10 +1802,10 @@ window.$=window.$||$;window.__agingN=agingN;
 var _urc0=window.upgRenderContacts;
 window.upgRenderContacts=function(){ens();var el=$('ctBox');if(!el)return;agUI();var N=Math.min(24,Math.max(1,parseInt(faToEn(($('agM')||{}).value||'3'))||3));var from='',to='';try{from=faToEn(normDate(($('agFrom')||{}).value||''));to=faToEn(normDate(($('agTo')||{}).value||''))}catch(e){}if(from.length!==10)from='';if(to.length!==10)to='';var q=faToEn((($('ct-q')||{}).value||'')).trim();var seen={},rows=[];
  db.invs.concat(db.pays).forEach(function(x){var k=ckey(x.g,x.party);if(!seen[k]){seen[k]=1;rows.push({g:x.g,p:x.party})}});
- var h='<div style="overflow:auto"><table><tr><th>گروه</th><th>نام</th><th>تلفن</th><th>مانده</th>',i;for(i=1;i<=N;i++)h+='<th>'+enToFa(i-1)+'–'+enToFa(i)+' ماه</th>';h+='<th>بیش از '+enToFa(N)+' ماه</th><th>مدت (روز)</th><th>یادآوری</th></tr>';var n=0;
+ var h='<div style="overflow:auto"><table><tr><th>گروه</th><th>نام</th><th>مانده</th>',i;for(i=1;i<=N;i++)h+='<th>'+enToFa(i-1)+'–'+enToFa(i)+' ماه</th>';h+='<th>بیش از '+enToFa(N)+' ماه</th><th>مدت (روز)</th><th>یادآوری</th></tr>';var n=0;
  rows.sort(function(a,b){return a.g<b.g?-1:a.g>b.g?1:0}).forEach(function(r){if(q&&faToEn(r.p).indexOf(q)<0)return;var inv=db.invs.filter(function(v){return v.g===r.g&&v.party===r.p}).reduce(function(s,v){return s+(+v.total||0)},0),pay=db.pays.filter(function(v){return v.g===r.g&&v.party===r.p}).reduce(function(s,v){return s+(+v.amount||0)},0),bal=inv-pay,a=agingN(r.g,r.p,N,from,to),k=ckey(r.g,r.p),ph=db.contacts[k]||'';if((from||to)&&!a.tot)return;n++;
   var link='';if(ph&&bal>0&&r.g==='sale'){var msg='سلام '+r.p+' عزیز، مانده حساب شما در کارگاه Elina & Iliya مبلغ '+fN(bal)+' تومان است. ممنون می‌شوم در اولین فرصت تسویه فرمایید.';link='<a target="_blank" rel="noopener" href="'+waLink(ph,msg)+'">واتساپ</a> | <a href="sms:'+ph+'?body='+encodeURIComponent(msg)+'">پیامک</a>'}else if(ph)link='<a href="tel:'+ph+'">تماس</a>';
-  h+='<tr><td>'+gName(r.g)+'</td><td>'+esc(r.p)+'</td><td><input style="width:110px" value="'+esc(ph)+'" data-k="'+esc(k)+'" onchange="upgSavePhone(this.dataset.k,this.value);upgRenderContacts()"></td><td class="'+(bal>0?'upg-bad':'upg-ok')+'">'+fN(bal)+'</td>';for(i=0;i<N;i++)h+='<td>'+fN(a.b[i])+'</td>';h+='<td class="'+(a.b[N]>0?'upg-bad':'')+'">'+fN(a.b[N])+'</td><td>'+(a.oldest?enToFa(a.oldest):'—')+'</td><td>'+link+'</td></tr>'});
+  h+='<tr><td>'+gName(r.g)+'</td><td>'+esc(r.p)+'</td><td class="'+(bal>0?'upg-bad':'upg-ok')+'">'+fN(bal)+'</td>';for(i=0;i<N;i++)h+='<td>'+fN(a.b[i])+'</td>';h+='<td class="'+(a.b[N]>0?'upg-bad':'')+'">'+fN(a.b[N])+'</td><td>'+(a.oldest?enToFa(a.oldest):'—')+'</td><td>'+link+'</td></tr>'});
  el.innerHTML=n?h+'</table></div>':'<p>موردی نیست.</p>'};
 
 // ---------- انتخاب پارچه و خرج‌کار از انبار در قیمت تمام‌شده ----------
@@ -2185,9 +2198,228 @@ window.__voice={parse:parse,norm:norm};
 })();
 </script>
 
-<script>
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
-if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist()}catch(e){}}
+<script id="v8-upgrades">
+(function(){
+if(window.__v8)return;window.__v8=1;
+function $(i){return document.getElementById(i)}
+var GR=['fabric','acc','sew','svc'];
+
+/* ================= تخفیف و پاداش فاکتورها ================= */
+function nz(el){return el?num(el.value):0}
+function readAdj(g){return {d:nz($('inv-disc-'+g)),b:g==='sew'?nz($('inv-bonus-'+g)):0}}
+function setAdj(g,d,b){
+  var e=$('inv-disc-'+g);if(e){e.value=d?enToFa(Number(d).toLocaleString('en-US')):'';}
+  var f=$('inv-bonus-'+g);if(f){f.value=b?enToFa(Number(b).toLocaleString('en-US')):'';}
+  [e,f].forEach(function(x){if(!x)return;var w=x.parentNode&&x.parentNode.querySelector('.amt-word');if(w)w.textContent=''});
+}
+var _cg=window.calcGroup;
+window.calcGroup=function(g){
+  var s=_cg.apply(this,arguments);
+  try{
+    var n=$('net-'+g);
+    if(n){var a=readAdj(g),net=s-a.d+a.b,w=n.parentNode;
+      n.textContent=(a.d||a.b)?fN(net)+' | '+amountWords(net):'';
+      if(w)w.style.display=(a.d||a.b)?'':'none'}
+  }catch(e){}
+  return s;
+};
+var _si=window.submitInv;
+window.submitInv=function(g){
+  if(GR.indexOf(g)<0)return _si.apply(this,arguments);
+  var a=readAdj(g);
+  var items=[];try{items=getItems(g)}catch(e){}
+  var gross=items.reduce(function(s,i){return s+(+i.t||0)},0);
+  if(items.length&&a.d>gross){alert('مبلغ تخفیف نمی‌تواند از جمع ردیف‌ها بیشتر باشد.');return}
+  var editId=window.editInvId||null,ids={};
+  db.invs.forEach(function(i){ids[i.id]=1});
+  var r=_si.apply(this,arguments);
+  try{
+    var inv=null;
+    if(editId){if(!window.editInvId)inv=db.invs.find(function(x){return x.id===editId})}
+    else inv=db.invs.find(function(x){return !ids[x.id]&&x.g===g});
+    if(inv&&inv.g===g){
+      var gr=(inv.items||[]).reduce(function(s,i){return s+(+i.t||0)},0);
+      inv.grossTotal=gr;inv.discount=a.d;
+      if(g==='sew')inv.bonus=a.b;
+      inv.total=gr-a.d+a.b;
+      save();setAdj(g,0,0);window.renderAll();
+    }
+  }catch(e){console.error(e)}
+  return r;
+};
+var _ei=window.editInv;
+window.editInv=function(id){
+  var v=db.invs.find(function(x){return x.id===id});
+  var r=_ei.apply(this,arguments);
+  try{if(v&&GR.indexOf(v.g)>=0){setAdj(v.g,v.discount,v.bonus);window.calcAll()}}catch(e){console.error(e)}
+  return r;
+};
+var _pi=window.printInv;
+window.printInv=function(id){
+  var v=db.invs.find(function(x){return x.id===id});
+  var r=_pi.apply(this,arguments);
+  try{
+    if(v&&GR.indexOf(v.g)>=0&&(v.discount||v.bonus)){
+      var area=$('printArea'),table=area&&area.querySelector('table');
+      if(table){
+        var tr=Array.prototype.slice.call(table.querySelectorAll('tr')).find(function(x){return (x.textContent||'').indexOf('جمع کل')>=0});
+        if(tr&&tr.cells.length>=2){
+          var span=tr.cells[0].colSpan||4,gross=Number(v.grossTotal||((+v.total||0)+(+v.discount||0)-(+v.bonus||0)));
+          tr.cells[0].textContent='جمع ردیف‌ها';tr.cells[1].textContent=fN(gross);
+          var after=tr,add=function(label,val,bold){var n=document.createElement('tr');n.innerHTML='<td colspan="'+span+'">'+(bold?'<b>'+label+'</b>':label)+'</td><td>'+(bold?'<b>'+val+'</b>':val)+'</td>';after.parentNode.insertBefore(n,after.nextSibling);after=n};
+          if(v.discount)add('تخفیف','- '+fN(v.discount));
+          if(v.bonus)add('پاداش','+ '+fN(v.bonus));
+          add('مبلغ نهایی',fN(v.total),true);
+        }
+      }
+    }
+  }catch(e){console.error(e)}
+  return r;
+};
+
+/* ================= حافظه کارها (جمع‌شونده) ================= */
+window.pickModel=function(el){
+  var v=el.getAttribute('data-v')||'';
+  var rows=document.querySelectorAll('#rows-sew .r-row'),tgt=null;
+  Array.prototype.forEach.call(rows,function(r){var a=r.querySelector('.c-a');if(!tgt&&a&&!a.value)tgt=a});
+  if(!tgt){addRow('sew','sew');var rs=document.querySelectorAll('#rows-sew .r-row');tgt=rs[rs.length-1].querySelector('.c-a')}
+  tgt.value=v;try{tgt.focus()}catch(e){}
+};
+function memBox(){
+  var s=document.querySelector('.mem-box summary');
+  if(s)s.textContent='حافظه کارها ('+enToFa((db.models||[]).length)+' مدل) — برای دیدن و انتخاب سریع بزنید';
+}
+
+/* ================= جمع‌شدن لیست فاکتورها و پرداخت‌ها ================= */
+var HOSTS=[];['sale','fabric','acc','sew','svc'].forEach(function(g){HOSTS.push('tbl-inv-'+g,'tbl-pay-'+g)});HOSTS.push('tbl-own','tbl-checks');
+var openState={};
+function applyColl(){
+  HOSTS.forEach(function(id){
+    var h=$(id);if(!h)return;
+    h.classList.add('coll-host');
+    var t=h.querySelector('table'),n=t?Math.max(0,t.rows.length-1):0;
+    var big=n>6,open=!!openState[id];
+    h.classList.toggle('coll-short',!big||open);
+    var bar=h.previousElementSibling;
+    if(!bar||!bar.classList||!bar.classList.contains('coll-bar')){
+      bar=document.createElement('div');bar.className='coll-bar no-print';h.parentNode.insertBefore(bar,h);
+    }
+    bar.style.display=big?'flex':'none';
+    if(big){
+      bar.innerHTML='<span>'+enToFa(n)+' ردیف ثبت شده'+(open?'':' — فقط آخرین‌ها دیده می‌شود')+'</span><button type="button" class="mini" data-id="'+id+'">'+(open?'▴ جمع کردن':'▾ نمایش همه')+'</button>';
+      bar.querySelector('button').onclick=function(){openState[id]=!openState[id];applyColl();if(!openState[id])scrollColl()};
+    }
+    if(big&&!open)h.scrollTop=h.scrollHeight;
+  });
+}
+function scrollColl(){
+  HOSTS.forEach(function(id){var h=$(id);if(h&&h.classList.contains('coll-host')&&!h.classList.contains('coll-short'))h.scrollTop=h.scrollHeight});
+}
+var _st=window.showTab;
+window.showTab=function(){var r=_st.apply(this,arguments);try{scrollColl()}catch(e){}return r};
+
+/* ================= گزارش روزانه ================= */
+function drDate(){var el=$('dr-date');var d=el?normDate(el.value):'';return (d&&d.length===10)?d:''}
+function same(x,d){return normDate(x||'')===d}
+function sumBy(a,f){return a.reduce(function(s,x){return s+(+f(x)||0)},0)}
+function tbl(head,rows,empty){
+  var h='<div class="coll-scroll"><table><tr>'+head.map(function(x){return '<th'+(x.charAt(0)==='~'?' class="no-print"':'')+'>'+esc(x.replace(/^~/,''))+'</th>'}).join('')+'</tr>';
+  if(!rows.length)h+='<tr><td colspan="'+head.length+'" style="color:#999">'+empty+'</td></tr>';
+  return h+rows.join('')+'</table></div>';
+}
+function kpi(l,v,sub){return '<div class="kpi"><small>'+l+'</small><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
+function chipDates(){
+  var s={};
+  db.invs.forEach(function(v){s[normDate(v.date)]=1});
+  db.pays.forEach(function(v){s[normDate(v.date)]=1});
+  (db.own||[]).forEach(function(v){s[normDate(v.date)]=1});
+  (db.expenses||[]).forEach(function(v){s[normDate(v.date)]=1});
+  (db.salesReturns||[]).forEach(function(v){if(v.date)s[normDate(v.date)]=1});
+  (db.projects||[]).forEach(function(v){if(v.date)s[normDate(v.date)]=1});
+  return Object.keys(s).filter(function(k){return k.length===10}).sort().reverse().slice(0,12);
+}
+window.setDaily=function(d){var e=$('dr-date');if(e){e.value=enToFa(d)}showDaily()};
+window.shiftDaily=function(n){
+  var d=drDate()||todayEn(),o=jalaliDateObject(d);if(!o)return;
+  o.setDate(o.getDate()+n);setDaily(toJ(o));
+};
+window.showDaily=function(){
+  var box=$('dr-box');if(!box)return;
+  var d=drDate();
+  var chips='<div class="no-print" style="margin:6px 0">روزهای دارای ثبت: '+chipDates().map(function(k){return '<span class="chip" onclick="setDaily(\''+k+'\')">'+fD(k)+'</span>'}).join('')+'</div>';
+  if(!d){box.innerHTML='<div class="hint">تاریخ را کامل وارد کنید (مثل ۱۴۰۵/۰۸/۱۷) یا دکمه «امروز» را بزنید.</div>'+chips;return}
+  var invs=db.invs.filter(function(v){return same(v.date,d)});
+  var pays=db.pays.filter(function(p){return same(p.date,d)});
+  var own=(db.own||[]).filter(function(x){return same(x.date,d)});
+  var exps=(db.expenses||[]).filter(function(x){return same(x.date,d)});
+  var rets=(db.salesReturns||[]).filter(function(x){return same(x.date,d)});
+  var prs=(db.projects||[]).filter(function(x){return same(x.date,d)});
+  var sInv=invs.filter(function(v){return v.g==='sale'}),pInv=invs.filter(function(v){return v.g!=='sale'});
+  var rec=pays.filter(function(p){return p.g==='sale'}),paid=pays.filter(function(p){return p.g!=='sale'});
+  var h='<div class="kpi-row" style="margin:8px 0">'
+   +kpi('فاکتور فروش',fN(sumBy(sInv,function(v){return v.total}))+' تومان',enToFa(sInv.length)+' فاکتور')
+   +kpi('خرید / دوخت / خدمات',fN(sumBy(pInv,function(v){return v.total}))+' تومان',enToFa(pInv.length)+' فاکتور')
+   +kpi('دریافتی از مشتری',fN(sumBy(rec,function(p){return p.amount}))+' تومان',enToFa(rec.length)+' مورد')
+   +kpi('پرداختی',fN(sumBy(paid,function(p){return p.amount}))+' تومان',enToFa(paid.length)+' مورد')
+   +kpi('کار خودمان',fN(sumBy(own,function(x){return x.total}))+' تومان',enToFa(own.length)+' ثبت')
+   +kpi('هزینه جانبی',fN(sumBy(exps,function(x){return x.amount}))+' تومان',enToFa(exps.length)+' مورد')
+   +'</div>';
+  if(!(invs.length||pays.length||own.length||exps.length||rets.length||prs.length))
+    h+='<div class="hint">در تاریخ '+fD(d)+' هیچ فاکتور، پرداخت، دریافت یا کاری ثبت نشده است.</div>';
+  // فاکتورها
+  var ir=invs.map(function(v,i){
+    var desc=descWithFee(v.items||[]);if(v.g==='sew'){var sz=sizesOf(v.items);if(sz)desc+=' | سایز: '+sz}
+    return '<tr><td>'+enToFa(i+1)+'</td><td>'+esc(v.invoiceNo||'-')+'</td><td>'+esc(gFa(v.g))+'</td><td>'+esc(v.party)+'</td><td style="text-align:right">'+esc(desc)+'</td><td>'+(v.discount?fN(v.discount):'-')+'</td><td>'+(v.bonus?fN(v.bonus):'-')+'</td><td><b>'+fN(v.total)+'</b></td><td class="no-print"><button onclick="editInv(\''+v.id+'\')">ویرایش</button></td></tr>'});
+  h+='<h3>🧾 فاکتورها و کارهای ثبت‌شده ('+enToFa(invs.length)+')</h3>'+tbl(['ردیف','شماره','بخش','طرف حساب','شرح + فی','تخفیف','پاداش','مبلغ','~عمل'],ir,'فاکتوری در این روز ثبت نشده');
+  // پرداخت و دریافت
+  var pr=pays.map(function(p,i){
+    return '<tr><td>'+enToFa(i+1)+'</td><td>'+esc(p.payNo||'-')+'</td><td>'+(p.g==='sale'?'<b style="color:#2e7d32">دریافت</b>':'<b style="color:#a14f5d">پرداخت</b>')+'</td><td>'+esc(gFa(p.g))+'</td><td>'+esc(p.party)+'</td><td>'+esc(p.method)+'</td><td>'+(p.checkNo?'چک '+enToFa(p.checkNo)+(p.due?' | سررسید '+fD(p.due):''):'-')+'</td><td><b>'+fN(p.amount)+'</b></td><td class="no-print"><button onclick="editPay(\''+p.id+'\')">ویرایش</button></td></tr>'});
+  h+='<h3>💰 دریافت‌ها و پرداخت‌ها ('+enToFa(pays.length)+')</h3>'+tbl(['ردیف','شماره','نوع','بخش','طرف حساب','روش','چک','مبلغ','~عمل'],pr,'دریافت یا پرداختی در این روز ثبت نشده');
+  // کار خودمان
+  if(own.length){
+    var orr=own.map(function(x,i){var sz=sizesOf(x.items);return '<tr><td>'+enToFa(i+1)+'</td><td>'+esc(x.kind||'')+'</td><td style="text-align:right">'+esc(descWithFee(x.items||[])+(sz?' | سایز: '+sz:''))+'</td><td><b>'+fN(x.total)+'</b></td><td class="no-print"><button onclick="editOwn(\''+x.id+'\')">ویرایش</button></td></tr>'});
+    h+='<h3>✂️ کار خودمان ('+enToFa(own.length)+')</h3>'+tbl(['ردیف','نوع کار','شرح + فی','مبلغ','~عمل'],orr,'');
+  }
+  if(rets.length){
+    var rr=rets.map(function(x,i){var iv=db.invs.find(function(v){return v.id===x.invoiceId});return '<tr><td>'+enToFa(i+1)+'</td><td>'+esc(iv?(iv.invoiceNo||''):'')+'</td><td>'+esc(x.party||(iv?iv.party:''))+'</td><td>'+esc(x.note||'')+'</td><td><b>'+fN(x.amount)+'</b></td></tr>'});
+    h+='<h3>↩️ برگشت از فروش ('+enToFa(rets.length)+')</h3>'+tbl(['ردیف','فاکتور','مشتری','شرح','مبلغ'],rr,'');
+  }
+  if(exps.length){
+    var er=exps.map(function(x,i){return '<tr><td>'+enToFa(i+1)+'</td><td>'+esc(x.cat||'')+'</td><td>'+esc(x.note||'')+'</td><td><b>'+fN(x.amount)+'</b></td></tr>'});
+    h+='<h3>🏷️ هزینه‌های جانبی ('+enToFa(exps.length)+')</h3>'+tbl(['ردیف','دسته','توضیح','مبلغ'],er,'');
+  }
+  if(prs.length){
+    var qr=prs.map(function(x,i){return '<tr><td>'+enToFa(i+1)+'</td><td>'+esc(x.name||'')+'</td><td>'+esc(x.customer||'')+'</td><td>'+enToFa(String(x.qty||0))+'</td><td>'+fN(x.unitCost)+'</td><td>'+fN(x.price)+'</td></tr>'});
+    h+='<h3>📐 سفارش‌های قیمت تمام‌شده ('+enToFa(prs.length)+')</h3>'+tbl(['ردیف','مدل','مشتری','تعداد','قیمت تمام‌شده هر عدد','قیمت فروش هر عدد'],qr,'');
+  }
+  box.innerHTML=h+chips;
+  box.dataset.date=d;
+};
+window.printDaily=function(){
+  var box=$('dr-box'),d=drDate();if(!box||!d){alert('ابتدا یک تاریخ انتخاب کنید');return}
+  showDaily();
+  var c=box.cloneNode(true);
+  Array.prototype.forEach.call(c.querySelectorAll('.no-print'),function(x){x.parentNode.removeChild(x)});
+  Array.prototype.forEach.call(c.querySelectorAll('table'),function(t){t.setAttribute('border','1');t.setAttribute('width','100%')});
+  $('printArea').innerHTML='<div class="rep-flow"><div class="print-head"><b>Elina & Iliya</b><br>گزارش روزانه | تاریخ: '+fD(d)+'</div>'+c.innerHTML+'</div>';
+  printWhenReady();
+};
+function dailyInit(){
+  var e=$('dr-date');if(!e)return;
+  if(!e.value)e.value=todayS();
+  showDaily();
+}
+
+/* ================= هوک رندر ================= */
+var _ra=window.renderAll;
+window.renderAll=function(){
+  var r=_ra.apply(this,arguments);
+  try{applyColl();memBox();dailyInit()}catch(e){console.error(e)}
+  return r;
+};
+try{window.renderAll()}catch(e){console.error(e)}
+})();
 </script>
+
 </body>
 </html>
